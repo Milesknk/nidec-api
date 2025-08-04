@@ -1,0 +1,45 @@
+server:
+  port: 8050
+  servlet:
+    context-path: /pcs-purchase
+app:
+  env: local
+  component: pcs-purchase
+  module-name: PCS
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: penta
+    password: penta
+    #password: Pentasol2022@@
+    url: jdbc:mysql://localhost:3306/pcs_nidec
+  codec:
+    max-in-memory-size: 500KB
+
+springdoc:
+  api-docs:
+    path: /swagger/api-docs
+  swagger-ui:
+    path: /swagger/swagger-ui.html
+    operationsSorter: method
+
+logging:
+  level:
+    org:
+      springframework:
+        jdbc:
+          core:
+            JdbcTemplate: DEBUG
+            StatementCreatorUtils: TRACE
+
+jwt:
+  secret: pentasol@okame!
+  expire: 720
+
+pcs:
+  default:
+    config:
+      effect-date: 20000101
+      mybatis-config-mysql: mybatis-config-mysql.xml
+      exp-date: 99999999

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fontFamilies>
+   <fontFamily name="Angsima">
+       <normal><![CDATA[fonts/Angsima.ttf]]></normal>
+       <bold><![CDATA[fonts/Angsima-Bold.ttf]]></bold>
+       <italic><![CDATA[fonts/Angsima-Oblique.ttf]]></italic>
+       <boldItalic><![CDATA[fonts/Angsima-BoldOblique.ttf]]></boldItalic>
+       <pdfEncoding><![CDATA[Identity-H]]></pdfEncoding>
+       <pdfEmbedded><![CDATA[true]]></pdfEmbedded>
+   </fontFamily>
+</fontFamilies>
+
+
+
+

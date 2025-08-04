@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+  PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+  <settings>
+    <!-- mybatisログ出力用 -->
+    <setting name="logImpl" value="SLF4J"/>
+  </settings>
+  <environments default="development">
+    <environment id="development">
+      <transactionManager type="JDBC"/>
+      <!-- データソース -->
+      <dataSource type="POOLED">
+        <property name="driver" value="com.mysql.jdbc.Driver"/>      
+        <property name="url" value="jdbc:mysql://localhost:3306/pcs_nidec"/>
+        <property name="username" value="penta"/>
+        <property name="password" value="penta"/>
+        <property name="poolPingQuery" value="SELECT 1 FROM DUAL" />
+        <property name="poolPingEnabled" value="true" />
+        <property name="poolPingConnectionsNotUsedFor" value="30000" />
+      </dataSource>
+    </environment>
+  </environments>
+  <mappers>
+     <!-- Mapperファイルのパスを記述 -->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PcsCoreMapper.xml"/>			<!-- 各種SQL			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LockControlMapper.xml"/>		<!-- 排他ロック管理	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PcsLogMapper.xml"/>			<!-- ログ				-->
+    
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MSysAdminMapper.xml"/>		<!-- システム管理 		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MNumbersMapper.xml"/>			<!-- 伝票番号マスタ 	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MReferenceMapper.xml"/>		<!-- 参照マスタ 		--> 
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MPartsStructMapper.xml"/>		<!-- 構成マスタ 		--> 
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MSalesPricesMapper.xml"/>		<!-- 販売単価マスタ	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MItemsMapper.xml"/>			<!-- 品目マスタ		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MItemProcsMapper.xml"/>		<!-- 品目工程マスタ	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MItemPlacesMapper.xml"/>		<!-- 品目場所マスタ	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MPurchasePricesMapper.xml"/>	<!-- 発注単価マスタ	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MPlacesMapper.xml"/>			<!-- 場所マスタ		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MCustomersMapper.xml"/>		<!-- 顧客マスタ		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MItemPairsMapper.xml"/>		<!-- 品目組み合わせマスタ　-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MVatMapper.xml"/>				<!-- 消費税マスタ		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MModelTypeMapper.xml"/>		<!-- モデル・タイプ　マスタ	　-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MWkgpCalendarsMapper.xml"/>	<!-- ワークグループ　カレンダ　-->
+     
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/StItemMapper.xml"/> 			<!-- 在庫管理		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/RoDataMapper.xml"/> 			<!-- 受注管理		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedHdMapper.xml"/> 		<!-- 生産計画ヘッダ	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedMapper.xml"/> 			<!-- 生産計画		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedDetailMapper.xml"/> 	<!-- 生産計画詳細	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PfWorkorderMapper.xml"/> 		<!-- 製造依頼		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PfWoMaterialUseMapper.xml"/> 	<!-- 製造依頼材料	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PrResultMapper.xml"/> 		<!-- 製造実績		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PrNgMapper.xml"/> 			<!-- 製造実績不良	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PrMaterialUseMapper.xml"/> 	<!-- 製造実績材料	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/ShStockInoutMapper.xml"/> 	<!-- 入出庫			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/StLotInoutMapper.xml"/> 		<!-- ロット別入出庫	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/StItemMapper.xml"/> 			<!-- 在庫			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/StLotMapper.xml"/> 			<!-- ロット別在庫		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PurDataMapper.xml"/> 			<!-- 発注管理		-->
+ 	<mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/ShResultMapper.xml"/> 		<!-- 出荷管理		-->
+ 	<mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PurResultMapper.xml"/> 		<!-- 仕入管理		-->
+ 	<mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PurLotInfoMapper.xml"/> 		<!-- 仕入ロット情報	-->
+
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfFixProdPlanMapper.xml"/> 	<!-- 生産計画確定インターフェイス					-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfCloseProdPlanMapper.xml"/> 	<!-- 生産計画完了インターフェイス					-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPrResultQrMapper.xml"/> 	<!-- 製造実績入力（ＱＲ）インターフェイス 			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPrResultMapper.xml"/> 		<!-- 製造実績入力（メイン）インターフェイス 			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPrNgMapper.xml"/> 			<!-- 製造実績入力（ＮＧ）インターフェイス				-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPrMaterialUseMapper.xml"/> 	<!-- 製造実績入力（使用材料）インターフェイス		-->
+ 	<mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPlSchedHdMapper.xml"/> 		<!-- 生産計画入力（生産計画ヘッダ）インターフェイス	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfFixPurPlanMapper.xml"/> 	<!-- 発注計画確定インターフェイス					-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfLoadAdjustSrcMapper.xml"/> 	<!-- 負荷調整ヘッダ　インターフェイス		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfLoadAdjustDestMapper.xml"/> <!-- 負荷調整明細　インターフェイス		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfShipmentQrMapper.xml"/>		<!-- 出荷（ＱＲ）　インターフェイス			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfShipmentMainMapper.xml"/>	<!-- 出荷メイン　インターフェイス			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfShipmentLotMapper.xml"/>	<!-- 出荷ロット情報　インターフェイス		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPurResultQrMapper.xml"/>	<!-- 仕入（ＱＲ）　インターフェイス			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPurResultMainMapper.xml"/>	<!-- 仕入メイン　インターフェイス			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPurResultLotMapper.xml"/>	<!-- 仕入先ロット情報　インターフェイス		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfStockInoutLotMapper.xml"/>	<!-- 入出庫ロット情報　インターフェイス		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfSubResultQrMapper.xml"/>	<!-- 外注仕入（ＱＲ）　インターフェイス		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfExecMonthlyUpdateMapper.xml"/>	<!-- 月次更新　インターフェイス			-->
+    
+	<!-- プライオリティ関連 -->    
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPriorityMapper.xml"/>		<!-- プライオリティ　インターフェイス			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PriorityMapper.xml"/>			<!-- プライオリティ　			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/RoDataWorkMapper.xml"/> 		<!-- 受注管理ワーク		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LMismatchMapper.xml"/> 		<!-- ミスマッチリスト			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LNoneMatchMapper.xml"/> 		<!-- ノンマッチリスト			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LFinishedProdPlanMapper.xml"/> <!-- 生産計画完了リスト	-->
+    
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LProdPlanEditMapper.xml"/> 	<!-- 生産計画変更リスト	-->
+
+	<!-- ワーニングリスト関連 -->    
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfWMachineLoadMapper.xml"/>	<!-- 負荷チェック　インターフェイス			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LWMachineLoadMapper.xml"/>	<!-- 負荷チェック　ワーニングリスト			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfWUseShipQttyMapper.xml"/>	<!-- 使用、出荷時のチェック　インターフェイス			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LWUseShipQttyMapper.xml"/>	<!-- 使用、出荷時のチェック　ワーニングリスト			-->
+
+	<!-- ダイセット関連 -->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MDieSetMapper.xml"/>			<!-- ダイセットマスタ　-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MDiesMapper.xml"/>			<!-- ダイマスタ　-->
+
+ 	<!-- Mino様　デモ用　DCの生産計画作成処理 -->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlMachineSchedMapper.xml"/>	<!-- マシンスケジュール　-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedHdSimuMapper.xml"/> 		<!-- 生産計画ヘッダ（シミュレーション）	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedSimuMapper.xml"/> 			<!-- 生産計画（シミュレーション）		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedDetailSimuMapper.xml"/> 	<!-- 生産計画詳細（シミュレーション）	-->
+
+ 				<!-- マシン時間リスト-->
+
+  </mappers>
+</configuration>

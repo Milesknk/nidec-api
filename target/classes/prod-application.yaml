@@ -1,0 +1,46 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /pcs-purchase
+app:
+  env: local
+  component: pcs-purchase
+  module-name: PCS
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: penta
+    password: penta
+    url: jdbc:mysql://localhost:3306/pcs_nidec
+
+springdoc:
+  api-docs:
+    path: /swagger/api-docs
+  swagger-ui:
+    path: /swagger/swagger-ui.html
+    operationsSorter: method
+
+logging:
+  level:
+    org:
+      springframework:
+        jdbc:
+          core:
+            JdbcTemplate: DEBUG
+            StatementCreatorUtils: TRACE
+
+jwt:
+  secret: pentasol@fujimaki!
+  expire: 720
+
+pcs:
+  default:
+    config:
+     effect-date: 20000101
+     purchase-process: PUR
+     purchase-process-div: 4
+     purchase-stock-place: 5001
+     shipment_place: 4001
+     shipment_time: 100000
+     mybatis-config-mysql: mybatis-config-mysql.xml
