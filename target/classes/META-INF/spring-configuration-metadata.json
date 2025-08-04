@@ -1,0 +1,67 @@
+{
+  "groups": [
+    {
+      "name": "jwt",
+      "type": "th.co.pentasol.pcs.purchase.configuration.JwtUtils",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.JwtUtils"
+    },
+    {
+      "name": "pcs.default.config",
+      "type": "th.co.pentasol.pcs.purchase.configuration.PcsConfig",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.PcsConfig"
+    },
+    {
+      "name": "spring.datasource",
+      "type": "th.co.pentasol.pcs.purchase.configuration.SpringJdbcConfig",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.SpringJdbcConfig"
+    }
+  ],
+  "properties": [
+    {
+      "name": "jwt.expire",
+      "type": "java.lang.Integer",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.JwtUtils"
+    },
+    {
+      "name": "jwt.secret",
+      "type": "java.lang.String",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.JwtUtils"
+    },
+    {
+      "name": "pcs.default.config.effect-date",
+      "type": "java.lang.Integer",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.PcsConfig"
+    },
+    {
+      "name": "pcs.default.config.exp-date",
+      "type": "java.lang.Integer",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.PcsConfig"
+    },
+    {
+      "name": "pcs.default.config.mybatis-config-mysql",
+      "type": "java.lang.String",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.PcsConfig"
+    },
+    {
+      "name": "spring.datasource.driver-class-name",
+      "type": "java.lang.String",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.SpringJdbcConfig"
+    },
+    {
+      "name": "spring.datasource.password",
+      "type": "java.lang.String",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.SpringJdbcConfig"
+    },
+    {
+      "name": "spring.datasource.url",
+      "type": "java.lang.String",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.SpringJdbcConfig"
+    },
+    {
+      "name": "spring.datasource.username",
+      "type": "java.lang.String",
+      "sourceType": "th.co.pentasol.pcs.purchase.configuration.SpringJdbcConfig"
+    }
+  ],
+  "hints": []
+}
