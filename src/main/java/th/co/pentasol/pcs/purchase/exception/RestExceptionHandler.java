@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
-
 import javax.validation.ConstraintViolation;
 import javax.validation.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,13 +20,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-
 import lombok.extern.slf4j.Slf4j;
 import th.co.pentasol.pcs.purchase.model.api.ApiMessage;
 import th.co.pentasol.pcs.purchase.model.api.ApiResponse;
 import th.co.pentasol.pcs.purchase.util.ApiStatus;
 
-@SuppressWarnings({"ALL", "unchecked"})
+@SuppressWarnings({"all", "unchecked"})
 @Slf4j
 @RestControllerAdvice
 public class RestExceptionHandler extends ResponseEntityExceptionHandler {

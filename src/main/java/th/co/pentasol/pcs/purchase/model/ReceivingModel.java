@@ -3,9 +3,11 @@ package th.co.pentasol.pcs.purchase.model;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import th.co.pentasol.pcs.purchase.entity.PurchasePlanEntity;
 
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class ReceivingModel extends PurchasePlanEntity implements Serializable {
 	private static final long serialVersionUID = 1L;
 	private Integer rowNo;
@@ -50,8 +52,8 @@ public class ReceivingModel extends PurchasePlanEntity implements Serializable {
 	private String p_order_no;
 	private String rfid_no;
 	private Integer received_flg;
+	private String status;
 	private String valid;
-	private String msg;
 	private String color_style;
 	private String programId;
 	private String userId;

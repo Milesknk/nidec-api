@@ -77,9 +77,6 @@ public class PurchaseImportService {
     }
     
     public List<ReceivingModel> importDataReceiving(UserInfo userInfo, List<ReceivingModel> resultList) throws ServiceException{ 
-        List<PurchasePlanEntity> planList  = new ArrayList<PurchasePlanEntity>(); 
-        List<ReceivingModel> saveList = new ArrayList<ReceivingModel>();
-        List<AdjustStockModel> stockList = new ArrayList<AdjustStockModel>();
         try {
             NumberEntity importNoEntity = numberService.getNumberRunning(MnumberType.IMPORTPURCHASE.toString(), new Date(), userInfo.getUserName(), this.getClass().getName() + ".importData");
             if(!Objects.isNull(importNoEntity)) {
@@ -93,6 +90,10 @@ public class PurchaseImportService {
                 if(Util.isNotEmpty(dataList)) {
                     int[] roweffect = importDataDao.insert(dataList);
                     if(roweffect.length > 0) {
+                        List<PurchasePlanEntity> planList  = new ArrayList<PurchasePlanEntity>(); 
+                        List<AdjustStockModel> stockList = new ArrayList<AdjustStockModel>();
+                        List<ReceivingModel> saveList = new ArrayList<ReceivingModel>();
+                        
                         List<TrnImportDataEntity> orderList = importDataDao.findAllByColumn2NotEmpty(importNo, 2);
 						if(!Objects.isNull(orderList)){
 							NumberEntity planNumber = numberService.getNumberRunning(MnumberType.PURCHASEPLAN.toString(), new Date(), userInfo.getUserName(), this.getClass().getName() + ".importData");
@@ -132,59 +133,60 @@ public class PurchaseImportService {
 									
 		                            PurchasePlanEntity planEntity = mapImportResulToEntity(order, itemEntity, purchasePriceEntity, planNo ,importNo); // New data
 		                            
+		                            // rowKey for result list
+		                            // index for save list
+		                            // serial for run number of plan list
+		                            
 		                            if(order.isValid()) { // Have item master & purchase price
-	                                    saveList.add(resultList.get(rowKey)); // Save from API *New data
 	                                    resultList.get(rowKey).setValid("true");
-	                                    resultList.get(rowKey).setColor_style("status-qualified");
-	                                    resultList.get(rowKey).setMsg("Saved");
-	                                    int index = saveList.size()-1;
+	                                    saveList.add(resultList.get(rowKey));
+	                                    int index = saveList.size()-1; // For save list
 	                                    saveList.get(index).setUser_id(userInfo.getUserName());
-	                                    ReceivingModel data = purchaseDao.selectRcvData(resultList.get(rowKey).getRcv_no(),resultList.get(rowKey).getNew_rcv_link_no()); // *Old data
-			                            if(data != null) { // Get API Again
+	                                    
+	                                    ReceivingModel data = purchaseDao.selectRcvData(resultList.get(rowKey).getRcv_no(), resultList.get(rowKey).getNew_rcv_link_no()); // * Active data
+	                                    
+	                                    boolean insertNewPur = true;
+			                            if(data != null) { // Get API again
+			                            	resultList.get(rowKey).setStatus("Updated success");
 			                            	if(data.getReceived_flg() == 0) { // Receive yet
-			                            		saveList.get(index).setP_order_no(planNo); 
-			                            		saveList.get(index).setRcv_link_rev_no(data.getRcv_link_rev_no());
-			                            		saveList.get(index).setReceived_flg(0);
-			                            		purchaseDao.deletePurData(data); // Delete Old pur_data
-			                            		saveList.get(index).setProgram_id(this.getClass().getName()+".importDataReceiving[update(not received)]");
-			                            		planEntity.setProgram_id(saveList.get(index).getProgramId());
-			                            		planList.add(planEntity); // Insert new pur_data
+			                            		purchaseDao.deletePurData(data); // Delete old pur_data
+			                            		data.setP_order_no(planEntity.getP_order_no()); // Set new pur data to save
+			                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, true, "[update(not received)]"));
+
 			                            		resultList.get(rowKey).setMessage(message.getMsg("msg.success.updated.data.waiting.for.receive", userInfo.getLocale()));
 			                            	}else { // Already received
-		                            			if(data.getRcv_result_qtty() != null && data.getRcv_result_qtty().doubleValue() == 0 && (!saveList.get(index).getPart_code().equals(data.getPart_code()) 
-			                            				|| !saveList.get(index).getRcv_qty_of_box().equals(data.getRcv_result_qtty()))) { // Change part code or qty of box and not issued
-			                            			stockList.add(mapReceivingToAdjustStock(data));
-			                            			saveList.get(index).setRcv_link_rev_no(data.getRcv_link_rev_no()+1);
-			                            			saveList.get(index).setP_order_no(planNo); 
-			                            			saveList.get(index).setRfid_no(data.getRfid_no());
-				                            		saveList.get(index).setReceived_flg(0);
-				                            		saveList.get(index).setProgram_id(this.getClass().getName()+".importDataReceiving[update(not issued)]");
-				                            		planEntity.setProgram_id(saveList.get(index).getProgramId());
-				                            		planList.add(planEntity); // Insert new pur_data
+		                            			if(data.getRcv_result_qtty() != null && data.getRcv_result_qtty().doubleValue() == 0 // Not issued and
+		                            					&& (!saveList.get(index).getPart_code().equals(data.getPart_code()) // Change part code or
+		                            							|| !saveList.get(index).getRcv_qty_of_box().equals(data.getRcv_result_qtty()))) { // Change qty of box
+			                            			stockList.add(mapReceivingToAdjustStock(data)); // Map data to adjust list
+			                            			data.setP_order_no(planEntity.getP_order_no()); // Set data to set to save list
+			                            			data.setRcv_link_rev_no(data.getRcv_link_rev_no()+1);
+				                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, true, "[save next revision]")); // Set data in save list
 				                            		resultList.get(rowKey).setMessage(message.getMsg("msg.success.updated.part.code.or.qtty.wating.for.receive.again", userInfo.getLocale()));
 			                            		}else { // [Not change important data e.g. part code, qtty of box] or [Issued]
-			                            			saveList.get(index).setP_order_no(data.getP_order_no());
-			                            			saveList.get(index).setRcv_link_rev_no(data.getRcv_link_rev_no());
-				                            		saveList.get(index).setReceived_flg(1);
-				                            		saveList.get(index).setProgram_id(this.getClass().getName()+".importDataReceiving[update(issued)]");
-			                            			resultList.get(rowKey).setMessage(message.getMsg("msg.success.updated.data.already.issued", userInfo.getLocale()));  
+				                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, false, "[update(issued)]"));
+			                            			resultList.get(rowKey).setMessage(message.getMsg("msg.success.updated.data.already.issued", userInfo.getLocale()));
+			                            			insertNewPur = false;
 			                            		}
 			                            	}
 			                            }else { // Get API first time
-			                            	saveList.get(index).setP_order_no(planNo); 
-			                            	saveList.get(index).setRcv_link_rev_no(0);
-			                            	saveList.get(index).setReceived_flg(0);
-		                            		saveList.get(index).setProgram_id(this.getClass().getName()+".importDataReceiving[saved]");
-		                            		planEntity.setP_order_no(planNo);
+		                                    resultList.get(rowKey).setStatus("Imported success");
+		                                    resultList.get(rowKey).setMessage(message.getMsg("msg.success.saved.data", userInfo.getLocale()));
+		                                    resultList.get(rowKey).setColor_style("status-qualified");
+		                                    data = new ReceivingModel();
+			                            	data.setP_order_no(planEntity.getP_order_no()); 
+			                            	data.setRcv_link_rev_no(0);
+		                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, true, "[save next revision]")); // Set data in save list				             
+			                            }
+			                            if(insertNewPur) {
 		                            		planEntity.setProgram_id(saveList.get(index).getProgramId());
 		                            		planList.add(planEntity);
-		                                    resultList.get(rowKey).setMsg(message.getMsg("msg.success.saved.data", userInfo.getLocale()));
 			                            }
 		                            }else {
 		                            	resultList.get(rowKey).setValid("false");
+		                            	resultList.get(rowKey).setStatus("Can't import");
 		                            	resultList.get(rowKey).setColor_style("status-unqualified");
-		                            	resultList.get(rowKey).setMsg(message.getMsg("msg.save.data.unsuccess", userInfo.getLocale()));
-		                            	resultList.get(rowKey).setMessage(order.getMessage());
+		                            	resultList.get(rowKey).setMessage(message.getMsg("msg.save.data.unsuccess", userInfo.getLocale()) + order.getMessage());
 		                            }
 	                            	serialNo++;
 	                                rowNo++;
@@ -206,6 +208,18 @@ public class PurchaseImportService {
         return resultList;
     }
     
+    public ReceivingModel getReceivingDataToSave(ReceivingModel data, ReceivingModel oldData, boolean initQtty, String programId) {
+		data.setRcv_link_rev_no(oldData.getRcv_link_rev_no());
+    	data.setP_order_no(oldData.getP_order_no());
+		data.setRfid_no(oldData.getRfid_no());
+		data.setReceived_flg(initQtty ? 0 : oldData.getReceived_flg());
+		data.setRcv_plan_qtty(initQtty ? data.getRcv_qty_of_box() : oldData.getRcv_plan_qtty());
+		data.setRcv_result_qtty(initQtty ? new BigDecimal(0) : oldData.getRcv_result_qtty());
+		data.setRcv_remain_qtty(initQtty ? data.getRcv_qty_of_box() : oldData.getRcv_remain_qtty());
+    	data.setProgram_id(this.getClass().getName()+".importDataReceiving" + programId);
+    	return data;
+    }
+    
     public AdjustStockModel mapReceivingToAdjustStock(ReceivingModel data) {
     	AdjustStockModel stock = new AdjustStockModel();
     	stock.setItemCode(data.getPart_code());
@@ -216,13 +230,13 @@ public class PurchaseImportService {
     	stock.setPlaceCode(data.getDelivery_place());
     	stock.setRcv_link_no(data.getRcv_link_no());
     	stock.setRcv_link_rev_no(data.getRcv_link_rev_no());
-    	stock.setRcv_plan_qtty(data.getPlan_qtty());
+    	stock.setRcv_plan_qtty(data.getRcv_plan_qtty());
     	stock.setRcv_result_qtty(new BigDecimal(0.0));
-    	stock.setRcv_remain_qtty(data.getPlan_qtty());
-    	stock.setGoodStockQtty(data.getPlan_qtty().doubleValue());
+    	stock.setRcv_remain_qtty(data.getRcv_plan_qtty());
+    	stock.setGoodStockQtty(data.getRcv_plan_qtty().doubleValue());
     	stock.setAdjustQtty(0.0);
     	stock.setAdjustType("OK");
-    	stock.setInoutQtty(0-data.getPlan_qtty().doubleValue());
+    	stock.setInoutQtty(0-data.getRcv_plan_qtty().doubleValue());
     	return stock;
     }
     
@@ -231,10 +245,12 @@ public class PurchaseImportService {
     		ReceivingModel data = purchaseDao.getDataReceiving(saveList.get(i).getRcv_no(),saveList.get(i).getNew_rcv_link_no());
     		if(data != null) {
     			saveList.get(i).setNew_rcv_link_no(data.getRcv_link_no());
-    			saveList.get(i).setMsg("Already Imported");
+    			saveList.get(i).setStatus("Already imported");
+    			saveList.get(i).setMessage("");
     			saveList.get(i).setColor_style("status-proposal");
     		}else {
-    			saveList.get(i).setMsg("Waiting");
+    			saveList.get(i).setStatus("Waiting");
+    			saveList.get(i).setMessage("");
     			saveList.get(i).setColor_style("status-new");
     		}
     	}
@@ -293,61 +309,61 @@ public class PurchaseImportService {
     
     private PurchasePlanEntity mapImportResulToEntity(TrnImportDataEntity order, ItemEntity itemEntity, PurchasePriceEntity purchasePriceEntity,String planNo,String impNo) throws JsonProcessingException {
         PurchasePlanEntity purchaseEntity = new PurchasePlanEntity();
-    	  purchaseEntity.setP_order_no(planNo);
-    	  purchaseEntity.setP_order_br_no(1);
-    	  purchaseEntity.setProd_no("");
-    	  purchaseEntity.setProd_sub_no(NumberUtil.convertToInteger(order.getRowNo()));
-    	  purchaseEntity.setProd_sub_br_no(1);
-    	  purchaseEntity.setDivision_cd("01");
-    	  purchaseEntity.setFactory_cd_from("01");
-    	  purchaseEntity.setProc_div(Objects.isNull(itemEntity) ? null : itemEntity.getProc_div());
-    	  purchaseEntity.setItem_proc_line_no(1);
-    	  purchaseEntity.setFactory_cd_to("01");
-    	  purchaseEntity.setSupplier_cd(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getSupplier_cd());
-    	  purchaseEntity.setSupplier_nm(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getSupplier_nm());
-    	  purchaseEntity.setPayment_supplier_cd(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getSupplier_cd());
-    	  purchaseEntity.setParent_item_proc_line_no(1);
-    	  purchaseEntity.setItem_cust_cd(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getItem_cust_cd());
-    	  purchaseEntity.setItem_cd(Objects.isNull(purchasePriceEntity) ? order.getColumn9() : purchasePriceEntity.getItem_cd());
-    	  purchaseEntity.setItem_rev_no(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getItem_rev_no());
-    	  purchaseEntity.setItem_nm1(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getItem_nm1());
-    	  purchaseEntity.setPur_item_cd(order.getColumn9());
-    	  purchaseEntity.setPlan_delivery_date(DateTimeUtil.convertDateToNumeric(DateTimeUtil.convertStringToDateYYYYMMDD(order.getColumn18().substring(0, 9))));
-    	  purchaseEntity.setPlan_yyyymm(DateTimeUtil.convertDateToYearMonth(DateTimeUtil.convertStringToDateYYYYMMDD(order.getColumn18().substring(0, 9)))); //
-    	  purchaseEntity.setOrder_date(purchaseEntity.getPlan_delivery_date());
-    	  purchaseEntity.setPlan_start_date(purchaseEntity.getPlan_delivery_date());  	  
-    	  purchaseEntity.setDelivery_place(Objects.isNull(itemEntity) ? null : itemEntity.getStock_place_cd());
-    	  purchaseEntity.setPlan_qtty(NumberUtil.convertToBigDecimal(order.getColumn10()));
-    	  purchaseEntity.setP_order_unit_nm(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getP_order_unit_nm());
-    	  purchaseEntity.setRequest_qtty(purchaseEntity.getPlan_qtty());
-    	  purchaseEntity.setP_order_unit_price(Objects.isNull(purchasePriceEntity) ? BigDecimal.ZERO : purchasePriceEntity.getP_order_unit_price());
-    	  purchaseEntity.setVat_div(0);
-    	  purchaseEntity.setP_order_price(Objects.isNull(purchaseEntity) ? BigDecimal.ZERO : purchaseEntity.getPlan_qtty().multiply(purchaseEntity.getP_order_unit_price()).setScale(3, RoundingMode.HALF_UP));//
-    	  purchaseEntity.setP_order_price_exclude_vat(purchaseEntity.getP_order_price());//
-    	  purchaseEntity.setCrcy_cd(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getCrcy_cd());
-    	  purchaseEntity.setVat_amt(BigDecimal.ZERO);//
-    	  purchaseEntity.setNo_unit_price_flg(0); 
-    	  purchaseEntity.setRequest_remain(purchaseEntity.getPlan_qtty());
-    	  purchaseEntity.setFixed_div(3);                             	 
-    	  purchaseEntity.setPr_no(""); 
-    	  purchaseEntity.setPr_line_no(null);
-    	  purchaseEntity.setPo_no("");
-    	  purchaseEntity.setStart_date(purchaseEntity.getPlan_delivery_date());
-    	  purchaseEntity.setDelivery_date(purchaseEntity.getPlan_delivery_date());
-    	  purchaseEntity.setProc_cd(Objects.isNull(itemEntity) ? "" : itemEntity.getProc_cd());
-    	  purchaseEntity.setSnp(Objects.isNull(purchasePriceEntity) ? BigDecimal.ONE : purchasePriceEntity.getSnp());
-    	  purchaseEntity.setShift_div(0);
-    	  purchaseEntity.setPlan_qtty_p_order_unit(purchaseEntity.getPlan_qtty());
-    	  purchaseEntity.setRequest_qtty_p_order_unit(purchaseEntity.getPlan_qtty());
-    	  purchaseEntity.setRequest_remain_p_order_unit(purchaseEntity.getPlan_qtty());
-    	  purchaseEntity.setS_order_no("");
-    	  purchaseEntity.setS_order_br_no(1);
-    	  purchaseEntity.setFinished_flg(0);
-    	  purchaseEntity.setUser_id(order.getUserId());
-    	  purchaseEntity.setCreated_datetime(order.getCreatedDatetime()); //
-    	  purchaseEntity.setValid(order.isValid());
-    	  purchaseEntity.setImpNo(impNo);
-     	  return purchaseEntity;
+        purchaseEntity.setP_order_no(planNo);
+		purchaseEntity.setP_order_br_no(1);
+		purchaseEntity.setProd_no("");
+		purchaseEntity.setProd_sub_no(NumberUtil.convertToInteger(order.getRowNo()));
+		purchaseEntity.setProd_sub_br_no(1);
+		purchaseEntity.setDivision_cd("01");
+		purchaseEntity.setFactory_cd_from("01");
+		purchaseEntity.setProc_div(Objects.isNull(itemEntity) ? null : itemEntity.getProc_div());
+		purchaseEntity.setItem_proc_line_no(1);
+		purchaseEntity.setFactory_cd_to("01");
+		purchaseEntity.setSupplier_cd(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getSupplier_cd());
+		purchaseEntity.setSupplier_nm(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getSupplier_nm());
+		purchaseEntity.setPayment_supplier_cd(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getSupplier_cd());
+		purchaseEntity.setParent_item_proc_line_no(1);
+		purchaseEntity.setItem_cust_cd(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getItem_cust_cd());
+		purchaseEntity.setItem_cd(Objects.isNull(purchasePriceEntity) ? order.getColumn9() : purchasePriceEntity.getItem_cd());
+		purchaseEntity.setItem_rev_no(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getItem_rev_no());
+		purchaseEntity.setItem_nm1(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getItem_nm1());
+		purchaseEntity.setPur_item_cd(order.getColumn9());
+		purchaseEntity.setPlan_delivery_date(DateTimeUtil.convertDateToNumeric(DateTimeUtil.convertStringToDateYYYYMMDD(order.getColumn18().substring(0, 9))));
+		purchaseEntity.setPlan_yyyymm(DateTimeUtil.convertDateToYearMonth(DateTimeUtil.convertStringToDateYYYYMMDD(order.getColumn18().substring(0, 9)))); //
+		purchaseEntity.setOrder_date(purchaseEntity.getPlan_delivery_date());
+		purchaseEntity.setPlan_start_date(purchaseEntity.getPlan_delivery_date());  	  
+		purchaseEntity.setDelivery_place(Objects.isNull(itemEntity) ? null : itemEntity.getStock_place_cd());
+		purchaseEntity.setPlan_qtty(NumberUtil.convertToBigDecimal(order.getColumn10()));
+		purchaseEntity.setP_order_unit_nm(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getP_order_unit_nm());
+		purchaseEntity.setRequest_qtty(purchaseEntity.getPlan_qtty());
+		purchaseEntity.setP_order_unit_price(Objects.isNull(purchasePriceEntity) ? BigDecimal.ZERO : purchasePriceEntity.getP_order_unit_price());
+		purchaseEntity.setVat_div(0);
+		purchaseEntity.setP_order_price(Objects.isNull(purchaseEntity) ? BigDecimal.ZERO : purchaseEntity.getPlan_qtty().multiply(purchaseEntity.getP_order_unit_price()).setScale(3, RoundingMode.HALF_UP));//
+		purchaseEntity.setP_order_price_exclude_vat(purchaseEntity.getP_order_price());//
+		purchaseEntity.setCrcy_cd(Objects.isNull(purchasePriceEntity) ? "" : purchasePriceEntity.getCrcy_cd());
+		purchaseEntity.setVat_amt(BigDecimal.ZERO);//
+		purchaseEntity.setNo_unit_price_flg(0); 
+		purchaseEntity.setRequest_remain(purchaseEntity.getPlan_qtty());
+		purchaseEntity.setFixed_div(3);                             	 
+		purchaseEntity.setPr_no(""); 
+		purchaseEntity.setPr_line_no(null);
+		purchaseEntity.setPo_no("");
+		purchaseEntity.setStart_date(purchaseEntity.getPlan_delivery_date());
+		purchaseEntity.setDelivery_date(purchaseEntity.getPlan_delivery_date());
+		purchaseEntity.setProc_cd(Objects.isNull(itemEntity) ? "" : itemEntity.getProc_cd());
+		purchaseEntity.setSnp(Objects.isNull(purchasePriceEntity) ? BigDecimal.ONE : purchasePriceEntity.getSnp());
+		purchaseEntity.setShift_div(0);
+		purchaseEntity.setPlan_qtty_p_order_unit(purchaseEntity.getPlan_qtty());
+		purchaseEntity.setRequest_qtty_p_order_unit(purchaseEntity.getPlan_qtty());
+		purchaseEntity.setRequest_remain_p_order_unit(purchaseEntity.getPlan_qtty());
+		purchaseEntity.setS_order_no("");
+		purchaseEntity.setS_order_br_no(1);
+		purchaseEntity.setFinished_flg(0);
+		purchaseEntity.setUser_id(order.getUserId());
+		purchaseEntity.setCreated_datetime(order.getCreatedDatetime()); //
+		purchaseEntity.setValid(order.isValid());
+		purchaseEntity.setImpNo(impNo);
+	 	return purchaseEntity;
      }
     
     public String importDataMaterial(UserInfo userInfo, List<MaterialModel> saveList) throws ServiceException{
@@ -414,15 +430,16 @@ public class PurchaseImportService {
             					if(order.isValid()) {
                                     saveList.get(rowKey).setIssued_flg(0);
                                     saveList.get(rowKey).setUserId(userInfo.getUserName());
-    	                    		saveList.get(rowKey).setProgramId(this.getClass().getName()+ (saveList.get(rowKey).getMsg() != null ? ".importDataKitting[update]":".importDataKitting[save]"));
+    	                    		saveList.get(rowKey).setProgramId(this.getClass().getName()+ (saveList.get(rowKey).getMessage() != null ? ".importDataKitting[update]":".importDataKitting[save]"));
                                     resultList.add(saveList.get(rowKey));
+                                    saveList.get(rowKey).setStatus("Saved");
                                     saveList.get(rowKey).setValid("true");
                                     saveList.get(rowKey).setColor_style("status-proposal");
-                                    saveList.get(rowKey).setMsg("Already Imported");
+                                    saveList.get(rowKey).setMessage("Already Imported");
                                 }else {
+                                    saveList.get(rowKey).setStatus("Not save");
                                 	saveList.get(rowKey).setValid("false");
                                 	saveList.get(rowKey).setColor_style("status-unqualified");
-                                	saveList.get(rowKey).setMsg("Can't save");
                                 	saveList.get(rowKey).setMessage(order.getMessage());
                                 }
                         		rowKey++;

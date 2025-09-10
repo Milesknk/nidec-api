@@ -3,8 +3,11 @@ package th.co.pentasol.pcs.purchase.model;
 import java.util.Date;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class AdjustStockModel extends ReceivingModel {
+	private static final long serialVersionUID = 1L;
 	private String  rfid_no;
 	private String  rfid_data;
 	private String  adjustType;

@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-@SuppressWarnings("ALL")
+@SuppressWarnings("all")
 @Slf4j
 public class DateTimeUtil {
     private static final DateFormat yyFormat = new SimpleDateFormat("yy", Locale.ENGLISH);

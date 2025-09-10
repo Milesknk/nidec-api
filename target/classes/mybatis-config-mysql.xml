@@ -16,6 +16,7 @@
         <property name="url" value="jdbc:mysql://localhost:3306/pcs_nidec"/>
         <property name="username" value="penta"/>
         <property name="password" value="penta"/>
+        <!-- <property name="password" value="Pentasol2024@@!"/> -->
         <property name="poolPingQuery" value="SELECT 1 FROM DUAL" />
         <property name="poolPingEnabled" value="true" />
         <property name="poolPingConnectionsNotUsedFor" value="30000" />

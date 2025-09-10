@@ -236,7 +236,7 @@
             <artifactId>PcsCoreVersion</artifactId>
             <version>1.0</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/src/main/resources/lib/pcsCoreForMino.jar</systemPath>
+            <systemPath>${project.basedir}/src/main/resources/lib/pcsCoreForH1.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>

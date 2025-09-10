@@ -2,8 +2,10 @@ package th.co.pentasol.pcs.purchase.model;
 
 import java.io.Serializable;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class RfidModel extends ReceivingModel implements Serializable {
 	private static final long serialVersionUID = 1L;
 	private String rfid_no;

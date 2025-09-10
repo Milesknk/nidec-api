@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
-@SuppressWarnings("ALL")
+@SuppressWarnings("all")
 public class MySqlUtil {
     public static String valueLike(String value){
         return Objects.isNull(value) ? "" : "%" + value.trim().replaceAll("'", "\'") + "%";

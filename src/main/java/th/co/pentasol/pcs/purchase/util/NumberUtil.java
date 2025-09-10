@@ -4,7 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 
-@SuppressWarnings("ALL")
+@SuppressWarnings("all")
 @Slf4j
 public class NumberUtil {
     public static boolean IsNumeric(String strNumeric){

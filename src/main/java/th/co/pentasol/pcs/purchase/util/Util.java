@@ -21,7 +21,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-@SuppressWarnings("ALL")
+@SuppressWarnings("all")
 @Slf4j
 public class Util {
 

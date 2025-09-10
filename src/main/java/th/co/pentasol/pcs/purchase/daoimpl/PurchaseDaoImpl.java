@@ -157,8 +157,6 @@ public class PurchaseDaoImpl{
         sql.append("rcv_flag_out  = :rcv_flag_out , ");
         sql.append("rcv_flag_print  = :rcv_flag_print , ");
         sql.append("rcv_label_flagscan  = :rcv_label_flagscan , ");
-        sql.append("rcv_link_no  = :new_rcv_link_no , ");
-        sql.append("rcv_link_rev_no  = :rcv_link_rev_no , ");
         sql.append("rcv_part_code  = :rcv_part_code , ");
         sql.append("rcv_qty_of_box  = :rcv_qty_of_box , ");
         sql.append("rcv_qtybalance  = :rcv_qtybalance , ");
@@ -184,6 +182,9 @@ public class PurchaseDaoImpl{
         sql.append("group_code = :group_code, ");
         sql.append("rcv_vd_code = :rcv_vd_code, ");
         sql.append("vd_name = :vd_name, ");
+        sql.append("rcv_plan_qtty = :rcv_plan_qtty, ");
+        sql.append("rcv_result_qtty = :rcv_result_qtty, ");
+        sql.append("rcv_remain_qtty = :rcv_remain_qtty, ");
         sql.append("received_flg = :received_flg, ");
         sql.append("deleted_flg = 0, ");
         sql.append("user_id = :user_id, ");
@@ -312,12 +313,14 @@ public class PurchaseDaoImpl{
     
     public ReceivingModel selectRcvData(String rcv_no,String rcv_link_no){
         StringBuilder sql = new StringBuilder(" \n");
-        sql.append("SELECT rcv.rcv_result_qtty,rcv.rcv_link_no,rcv.rcv_link_rev_no,rcv.received_flg,rcv.p_order_no, \n");
-        sql.append("rcv.part_code,pur.plan_qtty,pur.proc_cd,pur.delivery_place,res.p_result_lot_no AS lotNo, rcv.rfid_no \n");
+        sql.append("SELECT rcv.rcv_link_no, rcv.rcv_link_rev_no, rcv.p_order_no,  rcv.rfid_no, rcv.part_code, rcv.received_flg, \n");
+        sql.append("rcv.rcv_plan_qtty, rcv.rcv_result_qtty, rcv.rcv_remain_qtty, pur.proc_cd, pur.delivery_place, \n");
+        sql.append("res.p_result_lot_no AS lotNo \n");
         sql.append("FROM receiving_data AS rcv \n");
         sql.append("LEFT OUTER JOIN pur_data AS pur ON pur.p_order_no = rcv.p_order_no \n");
         sql.append("LEFT OUTER JOIN pur_result AS res ON pur.p_order_no = res.p_order_no \n");
-        sql.append("WHERE rcv.deleted_flg = 0 AND pur.p_order_no IS NOT NULL AND rcv.rcv_no = ? AND rcv.rcv_link_no = ? \n");
+        sql.append("WHERE rcv.deleted_flg = 0 AND pur.p_order_no IS NOT NULL \n");
+        sql.append("AND rcv.rcv_no = ? AND rcv.rcv_link_no = ? \n");
         sql.append("ORDER BY rcv.rcv_link_rev_no DESC LIMIT 1 \n");
         if(jdbcTemplate.queryForObject(MySqlUtil.rowCountSql(sql), Integer.class, rcv_no, rcv_link_no) > 0){
             return jdbcTemplate.queryForObject(sql.toString(), new BeanPropertyRowMapper<>(ReceivingModel.class), rcv_no, rcv_link_no);
@@ -589,33 +592,35 @@ public class PurchaseDaoImpl{
     public String sqlPicking(PurchaseFilterModel filter){
     	StringBuilder sql = new StringBuilder();
     	System.out.println("==============================REPORT SQL==============================");
-    	sql.append("SELECT report.part_code, report.part_name, report.batch, report.kitting_no, report.rcv_link_no, report.material_slip, \n"); 
-    	sql.append("report.rcv_inv, report.rcv_pono, report.rcv_vd_code, report.qty_requested, report.inout_date_act, report.inout_time_act, \n"); 
-    	sql.append("IF(report.movement_type = report.storage_location_sap,'MT30', IF(report.movement_type = 'M011','MT40', \n"); 
-    	sql.append("IF(report.movement_type = 'D002','MT50','MT20'))) AS movement_type, report.created_date, report.created_time, \n"); 
-    	sql.append("(SELECT src_place_cd FROM st_move  \n"); 
-    	sql.append("WHERE lot_no = report.id AND item_cd = report.part_code \n"); 
-    	sql.append("ORDER BY created_datetime DESC LIMIT 1) AS locate_from, \n"); 
-    	sql.append("(SELECT place_cd FROM st_move \n"); 
-    	sql.append("WHERE lot_no = report.id AND item_cd = report.part_code \n"); 
-    	sql.append("ORDER BY created_datetime DESC LIMIT 1) AS locate_to \n"); 
-    	sql.append("FROM (\n"); 
-    	sql.append("SELECT ktg.part_code, ktg.part_name,('X') AS  batch,ktg.kitting_no,rcv.rcv_link_no,ktg.id, in_out.inout_date_act, in_out.inout_time_act, \n"); 
-    	sql.append("DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y/%m/%d') AS created_date,SUBSTR(ktg.created_at,12,10) AS created_time, \n"); 
-    	sql.append("rcv.rcv_inv,IFNULL(rcv.rcv_pono,'') AS rcv_pono,IFNULL(rcv.rcv_vd_code,'') AS rcv_vd_code, ktg.qty_requested, \n"); 
-    	sql.append("IFNULL(ktg.material_slip,'') AS material_slip, ktg.storage_location_sap, \n"); 
-    	sql.append("(SELECT s.src_place_cd FROM st_move AS s  \n"); 
-    	sql.append("INNER JOIN kitting_data AS k ON k.part_code = s.item_cd AND k.id = s.lot_no  \n"); 
+    	sql.append("SELECT report.part_code, report.part_name, report.batch, report.kitting_no, \n");
+    	sql.append("report.rcv_link_no, report.material_slip, report.rcv_inv, report.rcv_pono, \n");
+    	sql.append("report.rcv_vd_code, report.qty_requested, report.inout_date_act, report.inout_time_act, \n");
+    	sql.append("IF(report.movement_type = report.storage_location_sap,'MT30', \n");
+    	sql.append("IF(report.movement_type = 'M011','MT40', \n");
+    	sql.append("IF(report.movement_type = 'D002','MT50','MT20'))) AS movement_type, \n");
+    	sql.append("report.created_date, report.created_time, locate_from, locate_to \n");
+    	sql.append("FROM ( \n");
+    	sql.append("SELECT ktg.part_code, ktg.part_name, ('X') AS  batch, ktg.kitting_no, \n");
+    	sql.append("rcv.rcv_link_no, ktg.id, in_out.inout_date_act, in_out.inout_time_act, \n");
+    	sql.append("DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y/%m/%d') AS created_date, \n");
+    	sql.append("SUBSTR(ktg.created_at,12,10) AS created_time, rcv.rcv_inv, \n");
+    	sql.append("IFNULL(rcv.rcv_pono,'') AS rcv_pono, IFNULL(rcv.rcv_vd_code,'') AS rcv_vd_code, \n");
+    	sql.append("ktg.qty_requested, IFNULL(ktg.material_slip,'') AS material_slip, ktg.storage_location_sap, \n");
+    	sql.append("(SELECT s.src_place_cd FROM st_move AS s INNER JOIN kitting_data AS k ON k.part_code = s.item_cd AND k.id = s.lot_no \n");
     	sql.append("WHERE k.kitting_no = ktg.kitting_no AND k.id = ktg.id AND k.part_code = ktg.part_code AND k.rev_no = ktg.rev_no \n"); 
-    	sql.append("ORDER BY s.created_datetime DESC LIMIT 1) AS movement_type \n"); 
-    	sql.append("FROM kitting_data AS ktg \n"); 
-    	sql.append("LEFT OUTER JOIN rfid_tag AS rfid ON rfid.rfid_no = ktg.rfid_no \n"); 
-    	sql.append("LEFT OUTER JOIN rfid_box_header AS box ON box.rfid_no = ktg.rfid_box AND box.box_flg = 1 \n"); 
-    	sql.append("INNER JOIN receiving_data AS rcv ON rcv.rcv_link_no = rfid.rcv_link_no AND rcv.deleted_flg = 0 \n");    
-    	sql.append("AND ktg.part_code = rcv.part_code AND rcv.received_flg = 1 \n"); 
-    	sql.append("LEFT OUTER JOIN st_lot_inout AS in_out ON in_out.item_cd = ktg.part_code AND in_out.ITEM_CUST_CD = '' \n");  
-    	sql.append("AND in_out.ITEM_REV_NO = 0 AND LOT_NO = ktg.id AND INOUT_DIV = 51 AND PLACE_CD = ktg.storage_location_sap \n"); 
-    	sql.append("WHERE ktg.issued_flg = 1 \n"); 
+    	sql.append("ORDER BY s.created_datetime DESC LIMIT 1) AS movement_type, \n");
+    	sql.append("(SELECT src_place_cd FROM st_move AS s WHERE s.lot_no = ktg.id AND s.item_cd = ktg.part_code \n");
+    	sql.append("ORDER BY s.created_datetime DESC LIMIT 1) AS locate_from, \n");
+    	sql.append("(SELECT place_cd FROM st_move AS s WHERE s.lot_no = ktg.id AND s.item_cd = ktg.part_code \n");
+    	sql.append("ORDER BY s.created_datetime DESC LIMIT 1) AS locate_to \n");
+    	sql.append("FROM kitting_data AS ktg \n");
+    	sql.append("LEFT OUTER JOIN rfid_tag AS rfid ON rfid.rfid_no = ktg.rfid_no \n");
+    	sql.append("LEFT OUTER JOIN rfid_box_header AS box ON box.rfid_no = ktg.rfid_box AND box.box_flg = 1 \n");
+    	sql.append("INNER JOIN receiving_data AS rcv ON rcv.rcv_link_no = rfid.rcv_link_no AND rcv.deleted_flg = 0 \n");
+    	sql.append("AND ktg.part_code = rcv.part_code AND rcv.received_flg = 1 \n");
+    	sql.append("LEFT OUTER JOIN st_lot_inout AS in_out ON in_out.item_cd = ktg.part_code AND in_out.ITEM_CUST_CD = '' \n");
+    	sql.append("AND in_out.ITEM_REV_NO = 0 AND LOT_NO = ktg.id AND INOUT_DIV = 51 AND in_out.PLACE_CD = ktg.storage_location_sap \n");
+    	sql.append("WHERE ktg.issued_flg = 1 \n");
 		if(!Util.isNullValue(filter.getFrom_time()) && !Util.isNullValue(filter.getTo_time())) { // For auto export sap
 			if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND DATE_FORMAT(in_out.inout_date_act,'%Y-%m-%d') >= DATE_FORMAT('" + filter.getFrom_date() + "' ,'%Y-%m-%d') \n"); 
 	    	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND DATE_FORMAT(in_out.inout_date_act,'%Y-%m-%d') <= DATE_FORMAT('" + filter.getTo_date() + "','%Y-%m-%d') \n"); 
@@ -808,10 +813,7 @@ public class PurchaseDaoImpl{
 		sql.append("UPDATE receiving_data SET ");
 		sql.append("rcv_result_qtty = :rcv_result_qtty, ");
 		sql.append("rcv_remain_qtty = :rcv_remain_qtty, ");
-		if(receiveMenu) {
-			sql.append("rfid_no = NULL, "); // For receiving menu : rfid_no = NULL
-			sql.append("deleted_flg = 1, "); // For receiving menu : deleted_flg = 1, adjust : deleted_flg = not set
-		}
+		if(receiveMenu) sql.append("deleted_flg = 1, "); // For receiving menu
 		sql.append("user_id = :user_id, ");
 		sql.append("program_id = :program_id, ");
 		sql.append("modified_datetime = now() ");
@@ -830,12 +832,12 @@ public class PurchaseDaoImpl{
     
     public int updateRFIDReceiving(ReceivingModel data) {
         StringBuilder sql = new StringBuilder();		
-        sql.append(	"UPDATE receiving_data SET ");
+        sql.append("UPDATE receiving_data SET ");
         sql.append("rfid_no = NULL, ");
 		sql.append("user_id = :user_id, ");
 		sql.append("program_id = :program_id, ");
 		sql.append("modified_datetime = now() ");
-		sql.append("WHERE rcv_link_no = :rcv_link_no ");
+		sql.append("WHERE rcv_link_no = :rcv_link_no AND deleted_flg = 0;");
         return namedParameterJdbcTemplate.update(sql.toString(), new BeanPropertySqlParameterSource(data));
     }
     
@@ -846,7 +848,7 @@ public class PurchaseDaoImpl{
         sql.append("user_id = :user_id, ");
         sql.append("program_id = :program_id, ");
         sql.append("modified_datetime = now() ");
-        sql.append("WHERE rfid_no = :rfid_no AND finished_flg = 0 ");
+        sql.append("WHERE rfid_no = :rfid_no AND finished_flg = 0;");
         return namedParameterJdbcTemplate.update(sql.toString(), new BeanPropertySqlParameterSource(data));
     }
 }

@@ -1,4 +1,5 @@
 server:
+  #port: 8080
   port: 8050
   servlet:
     context-path: /pcs-purchase

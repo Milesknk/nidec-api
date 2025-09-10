@@ -10,7 +10,7 @@ import net.sf.jasperreports.export.*;
 import java.io.ByteArrayOutputStream;
 import java.util.Objects;
 
-@SuppressWarnings("ALL")
+@SuppressWarnings("all")
 @Slf4j
 public class ReportUtil {
 

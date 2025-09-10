@@ -1,11 +1,12 @@
 package th.co.pentasol.pcs.purchase.model.request;
 
 import java.util.Date;
-
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import th.co.pentasol.pcs.purchase.model.filter.Filter;
 
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class PurchaseFilterModel extends Filter {
 	private Date dateFrom;
 	private Date dateTo;

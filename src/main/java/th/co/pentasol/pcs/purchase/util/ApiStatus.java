@@ -1,6 +1,6 @@
 package th.co.pentasol.pcs.purchase.util;
 
-@SuppressWarnings("ALL")
+@SuppressWarnings("all")
 public class ApiStatus {
 
     public static final int STATUS_OK = 200;

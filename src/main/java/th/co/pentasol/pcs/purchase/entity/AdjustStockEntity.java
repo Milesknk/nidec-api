@@ -3,10 +3,13 @@ package th.co.pentasol.pcs.purchase.entity;
 import java.util.Date;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import th.co.pentasol.pcs.purchase.model.AdjustStockModel;
 
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class AdjustStockEntity extends AdjustStockModel {
+	private static final long serialVersionUID = 1L;
 	private Integer system_div;				
 	private Integer date_disp_type_div;		
 	private Integer stock_move_flg;			

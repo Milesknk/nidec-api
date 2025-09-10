@@ -1,7 +1,6 @@
 package th.co.pentasol.pcs.purchase.model.api;
 
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 @Data
 public class ApiPaginator {
