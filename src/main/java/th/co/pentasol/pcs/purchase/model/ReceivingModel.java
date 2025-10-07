@@ -55,8 +55,6 @@ public class ReceivingModel extends PurchasePlanEntity implements Serializable {
 	private String status;
 	private String valid;
 	private String color_style;
-	private String programId;
-	private String userId;
 	private BigDecimal rcv_plan_qtty;
 	private BigDecimal rcv_result_qtty;
 	private BigDecimal rcv_remain_qtty;

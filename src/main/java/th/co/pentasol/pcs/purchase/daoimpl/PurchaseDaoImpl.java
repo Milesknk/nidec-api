@@ -91,8 +91,8 @@ public class PurchaseDaoImpl{
 		sql.append("unit_nm = :p_order_unit_nm, ");
 		sql.append("finished_flg = :finished_flg, ");
 		sql.append("user_id = :user_id, ");
-		sql.append("created_datetime = :created_datetime, ");
-		sql.append("program_id = :program_id");
+		sql.append("program_id = :program_id, ");
+		sql.append("created_datetime = NOW(); ");
         SqlParameterSource[] params = SqlParameterSourceUtils.createBatch(entityList.toArray());
         return namedParameterJdbcTemplate.batchUpdate(sql.toString(), params);
     }

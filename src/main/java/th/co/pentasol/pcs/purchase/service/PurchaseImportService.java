@@ -152,16 +152,15 @@ public class PurchaseImportService {
 			                            		purchaseDao.deletePurData(data); // Delete old pur_data
 			                            		data.setP_order_no(planEntity.getP_order_no()); // Set new pur data to save
 			                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, true, "[update(not received)]"));
-
 			                            		resultList.get(rowKey).setMessage(message.getMsg("msg.success.updated.data.waiting.for.receive", userInfo.getLocale()));
 			                            	}else { // Already received
 		                            			if(data.getRcv_result_qtty() != null && data.getRcv_result_qtty().doubleValue() == 0 // Not issued and
 		                            					&& (!saveList.get(index).getPart_code().equals(data.getPart_code()) // Change part code or
 		                            							|| !saveList.get(index).getRcv_qty_of_box().equals(data.getRcv_result_qtty()))) { // Change qty of box
 			                            			stockList.add(mapReceivingToAdjustStock(data)); // Map data to adjust list
-			                            			data.setP_order_no(planEntity.getP_order_no()); // Set data to set to save list
+			                            			data.setP_order_no(planEntity.getP_order_no()); // Set data to save list
 			                            			data.setRcv_link_rev_no(data.getRcv_link_rev_no()+1);
-				                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, true, "[save next revision]")); // Set data in save list
+				                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, true, "[save(new rev)]")); // Set data in save list
 				                            		resultList.get(rowKey).setMessage(message.getMsg("msg.success.updated.part.code.or.qtty.wating.for.receive.again", userInfo.getLocale()));
 			                            		}else { // [Not change important data e.g. part code, qtty of box] or [Issued]
 				                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, false, "[update(issued)]"));
@@ -176,10 +175,10 @@ public class PurchaseImportService {
 		                                    data = new ReceivingModel();
 			                            	data.setP_order_no(planEntity.getP_order_no()); 
 			                            	data.setRcv_link_rev_no(0);
-		                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, true, "[save next revision]")); // Set data in save list				             
+		                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, true, "[save]")); // Set data in save list				             
 			                            }
 			                            if(insertNewPur) {
-		                            		planEntity.setProgram_id(saveList.get(index).getProgramId());
+		                            		planEntity.setProgram_id(saveList.get(index).getProgram_id());
 		                            		planList.add(planEntity);
 			                            }
 		                            }else {
