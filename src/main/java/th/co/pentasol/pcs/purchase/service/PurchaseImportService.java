@@ -155,15 +155,15 @@ public class PurchaseImportService {
 			                            		resultList.get(rowKey).setMessage(message.getMsg("msg.success.updated.data.waiting.for.receive", userInfo.getLocale()));
 			                            	}else { // Already received
 		                            			if(data.getRcv_result_qtty() != null && data.getRcv_result_qtty().doubleValue() == 0 // Not issued and
-		                            					&& (!saveList.get(index).getPart_code().equals(data.getPart_code()) // Change part code or
-		                            							|| !saveList.get(index).getRcv_qty_of_box().equals(data.getRcv_result_qtty()))) { // Change qty of box
+		                            					&& (!saveList.get(index).getPart_code().equalsIgnoreCase(data.getPart_code()) // Change part code or
+		                            							|| saveList.get(index).getRcv_qty_of_box() != data.getRcv_plan_qtty())) { // Change qty of box
 			                            			stockList.add(mapReceivingToAdjustStock(data)); // Map data to adjust list
 			                            			data.setP_order_no(planEntity.getP_order_no()); // Set data to save list
 			                            			data.setRcv_link_rev_no(data.getRcv_link_rev_no()+1);
 				                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, true, "[save(new rev)]")); // Set data in save list
 				                            		resultList.get(rowKey).setMessage(message.getMsg("msg.success.updated.part.code.or.qtty.wating.for.receive.again", userInfo.getLocale()));
 			                            		}else { // [Not change important data e.g. part code, qtty of box] or [Issued]
-				                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, false, "[update(issued)]"));
+				                            		saveList.set(index, getReceivingDataToSave(saveList.get(index), data, false, "[update(received)]"));
 			                            			resultList.get(rowKey).setMessage(message.getMsg("msg.success.updated.data.already.issued", userInfo.getLocale()));
 			                            			insertNewPur = false;
 			                            		}
