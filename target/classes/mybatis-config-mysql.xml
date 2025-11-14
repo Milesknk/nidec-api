@@ -46,7 +46,8 @@
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MWkgpCalendarsMapper.xml"/>	<!-- ワークグループ　カレンダ　-->
      
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/StItemMapper.xml"/> 			<!-- 在庫管理		-->
-    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/RoDataMapper.xml"/> 			<!-- 受注管理		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/RoContMapper.xml"/> 			<!-- 契約受注		-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/RoDataMapper.xml"/> 			<!-- 出荷予定		-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedHdMapper.xml"/> 		<!-- 生産計画ヘッダ	-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedMapper.xml"/> 			<!-- 生産計画		-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedDetailMapper.xml"/> 	<!-- 生産計画詳細	-->
@@ -82,17 +83,20 @@
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPurResultLotMapper.xml"/>	<!-- 仕入先ロット情報　インターフェイス		-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfStockInoutLotMapper.xml"/>	<!-- 入出庫ロット情報　インターフェイス		-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfSubResultQrMapper.xml"/>	<!-- 外注仕入（ＱＲ）　インターフェイス		-->
-    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfExecMonthlyUpdateMapper.xml"/>	<!-- 月次更新　インターフェイス			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfExecMonthlyUpdateMapper.xml"/>	<!-- 月次更新　インターフェイス		-->
     
 	<!-- プライオリティ関連 -->    
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPriorityMapper.xml"/>		<!-- プライオリティ　インターフェイス			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPrioritySpPlanMapper.xml"/>	<!-- プライオリティ出荷予定　インターフェイス	-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PriorityMapper.xml"/>			<!-- プライオリティ　			-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/RoContWorkMapper.xml"/> 		<!-- 契約受注管理ワーク		-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/RoDataWorkMapper.xml"/> 		<!-- 受注管理ワーク		-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LMismatchMapper.xml"/> 		<!-- ミスマッチリスト			-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LNoneMatchMapper.xml"/> 		<!-- ノンマッチリスト			-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LFinishedProdPlanMapper.xml"/> <!-- 生産計画完了リスト	-->
-    
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LFinishedProdPlanSubMapper.xml"/> <!-- 生産計画完了リスト  変更後生産計画	-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LProdPlanEditMapper.xml"/> 	<!-- 生産計画変更リスト	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LShippedMismatchMapper.xml"/> <!-- 出荷済みのミスマッチリスト	-->
 
 	<!-- ワーニングリスト関連 -->    
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfWMachineLoadMapper.xml"/>	<!-- 負荷チェック　インターフェイス			-->
@@ -100,17 +104,44 @@
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfWUseShipQttyMapper.xml"/>	<!-- 使用、出荷時のチェック　インターフェイス			-->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LWUseShipQttyMapper.xml"/>	<!-- 使用、出荷時のチェック　ワーニングリスト			-->
 
+	<!-- 外部倉庫からの移動指示リスト -->    
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LPlanMovementMapper.xml"/>	<!-- 外部倉庫からの移動指示リスト		-->
+    
+    <!-- 出荷準備への複数回実績登録　-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/ShResultSubMapper.xml"/> 		<!-- 出荷サブ管理		-->
+
+	<!-- 20190327  製品購入と出荷予定(ro_data)を１対１対応させる  -->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LFinishedPurPlanMapper.xml"/> 	<!-- 発注計画完了リスト	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/LFinishedPurPlanSubMapper.xml"/> 	<!-- 発注計画完了リスト  変更後の出荷予定	-->
+
+	<!-- 20201027　新工場のプライオリティ対応 -->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPrioritySpPlan2Mapper.xml"/> 	<!-- プライオリティ出荷予定(ro_data)２　インターフェイス	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfPriority2Mapper.xml"/> 			<!-- プライオリティ契約受注(ro_cont)２　インターフェイス	-->
+	
+    <!-- 20210818　受注(ro_cont, ro_data 共)の顧客指定の移動処理 -->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfMoveRoMapper.xml"/> 	<!--　受注(ro_data, ro_cont）移動　インターフェイス	-->
+
+    <!-- 20210920　受注(ro_data)を指定し、訂正（日時と数量）、削除、コピーを行う -->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfRoDataMapper.xml"/> 	<!-- 受注(ro_data, ro_cont)変更、削除、コピー　インターフェイス	-->
+
+	<!-- ############################################################################################################################### -->
+	<!-- 20220603　Mino版のＭＲＰの移植で追加した -->
+	<!-- ############################################################################################################################### -->
+
 	<!-- ダイセット関連 -->
     <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MDieSetMapper.xml"/>			<!-- ダイセットマスタ　-->
-    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MDiesMapper.xml"/>			<!-- ダイマスタ　-->
+    <!--<mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/MDiesMapper.xml"/> -->			<!--ダイマスタ　-->
 
  	<!-- Mino様　デモ用　DCの生産計画作成処理 -->
-    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlMachineSchedMapper.xml"/>	<!-- マシンスケジュール　-->
-    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedHdSimuMapper.xml"/> 		<!-- 生産計画ヘッダ（シミュレーション）	-->
-    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedSimuMapper.xml"/> 			<!-- 生産計画（シミュレーション）		-->
-    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlSchedDetailSimuMapper.xml"/> 	<!-- 生産計画詳細（シミュレーション）	-->
+    <mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/PlMachineSchedMapper.xml"/>		<!-- マシンスケジュール　				-->
 
- 				<!-- マシン時間リスト-->
+	<!-- 20210709　出荷準備への実績複数回入力対応 -->
+ 	<mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/ShResultSubMapper.xml"/> 		<!-- 出荷管理サブ		-->
+
+	<!-- ############################################################################################################################### -->
+
+	<!-- 20230210　コイルの在庫数で、コイルを使う生産計画の生産数を変更する -->
+ 	<mapper resource="th/co/pentasol/pcs/mybatis/mysql/mapper/IfAdjustPlanForCoilMapper.xml"/> 		<!-- コイルの生産計画の調整　インターフェイス	-->
 
   </mappers>
 </configuration>

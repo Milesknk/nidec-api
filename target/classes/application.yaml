@@ -13,7 +13,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: penta
     password: penta
-    #password: Pentasol2022@@
+    #password: Pentasol2024@@!
     url: jdbc:mysql://localhost:3306/pcs_nidec
   codec:
     max-in-memory-size: 500KB
