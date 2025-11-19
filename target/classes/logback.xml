@@ -119,11 +119,11 @@
     </appender>
 
     
-    <logger name="th.co.pentasol.pcs" level="DEBUG">
+    <logger name="th.co.pentasol.pcs.purchase" level="DEBUG">
         <appender-ref ref="ASYNC_DEBUG"/>
     </logger>
 
-    <logger name="th.co.pentasol.pcs.mybatis" level="INFO">
+    <logger name="th.co.pentasol.pcs.purchase.mybatis" level="INFO">
         <appender-ref ref="ASYNC_INFO"/>
     </logger>
 

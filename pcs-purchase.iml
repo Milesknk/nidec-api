@@ -162,7 +162,7 @@
     <orderEntry type="library" name="Maven: org.apache.pdfbox:pdfbox:2.0.27" level="project" />
     <orderEntry type="library" name="Maven: org.apache.pdfbox:fontbox:2.0.27" level="project" />
     <orderEntry type="module-library">
-      <library name="Maven: th.co.pentasol.pcs:PcsCoreVersion:1.0">
+      <library name="Maven: th.co.pentasol.pcs.purchase:PcsCoreVersion:1.0">
         <CLASSES>
           <root url="jar://$MODULE_DIR$/src/main/resources/lib/pcsCoreForMino.jar!/" />
         </CLASSES>

@@ -1,0 +1,87 @@
+package th.co.pentasol.pcs.purchase.entity;
+
+import java.util.Date;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import th.co.pentasol.pcs.purchase.model.AdjustStockModel;
+
+@Data
+@EqualsAndHashCode(callSuper=false)
+public class AdjustStockEntity extends AdjustStockModel {
+	private static final long serialVersionUID = 1L;
+	private Integer system_div;				
+	private Integer date_disp_type_div;		
+	private Integer stock_move_flg;			
+	private Integer close_date;				
+	private Integer this_month;
+	private String  this_month_str;
+	private Date    this_month_date;
+	private Integer this_year;
+	private Integer this_month_start_date;		
+	private Integer this_month_end_date;	
+	private Integer next_month_start_date;	
+	private Integer next_month_end_date;		
+	private Integer ro_data_save_month;		
+	private Integer prod_plan_save_month;	
+	private Integer prod_result_save_month;	
+	private Integer pur_data_save_month;		
+	private Integer inout_save_month;		
+	private Integer stock_save_month;		
+	private String  user_id;					
+	private String  program_id;	
+	private Date    sys_this_month_start_date;
+	private Date    sys_this_month_end_date;
+	private Date    sys_next_month_start_date;
+	private Date    sys_next_month_end_date;
+	private Date    sys_exec_date;
+	private Integer exec_date;
+	private Integer update_flg;
+	private String  error_flg;
+	private String  error_code;
+	private String  error_message;	
+	private Integer out_of_range;
+	private Integer out_of_range_this_month_end;
+	private Integer out_of_range_next_month_end;
+	private Date    created_datetime;
+	private Double  first_good_stock_qtty;	
+	private Double  current_good_stock_qtty;	
+	private Double  good_stock_in_qtty;		
+	private Double  good_stock_out_qtty;	
+	private Double  next_good_stock_in_qtty;
+	private Double  next_good_stock_out_qtty;
+	private Double  good_stock_qtty;
+	private Double  good_stock_struct_unit_qtty;
+	private Double  first_ng_stock_qtty;	
+	private Double  current_ng_stock_qtty;	
+	private Double  ng_stock_in_qtty;		
+	private Double  ng_stock_out_qtty;		
+	private Double  next_ng_stock_in_qtty;	
+	private Double  next_ng_stock_out_qtty;	
+	private Double  stock_in_qtty;		
+	private Double  stock_out_qtty;	
+	private Double  ng_stock_qtty;
+	private Double  adjust_qtty;
+	private Double  adjust_ng_qtty;
+	private Double  inout_qtty;
+	private Double  inout_ng_qtty;
+	private Integer mode_div;
+	private String  lot_no;
+	private String  summary_no;
+	private String  adjust_type;
+	private Integer bat_sub_no;
+	private String  bat_no;
+	private Integer inout_div;
+	private Integer inout_date;
+	private Integer  inout_time_act;
+	private Integer shift_div;
+	private Double  stock_qtty_before;
+	private Double  current_stock_qtty;
+	private Integer line_no;
+	private String  item_cust_cd;
+	private String  item_cd;
+	private String  item_rev_no;
+	private String  proc_cd;
+	private String  place_cd;
+	private String  inout_no;
+}
