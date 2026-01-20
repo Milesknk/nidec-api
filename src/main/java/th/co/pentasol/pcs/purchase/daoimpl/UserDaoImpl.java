@@ -19,8 +19,8 @@ public class UserDaoImpl{
 
     private StringBuilder selectUserSql(){
         StringBuilder sql = new StringBuilder("\n");
-        sql.append("SELECT mus.*, mrl.role_nm, mft.fact_ennm as factory, mst.sect_nm as section, (SELECT user_fname FROM muser WHERE user_name = mus.modified_id) as modified_by \n");
-        sql.append("FROM muser as mus \n");
+        sql.append("SELECT mus.*, mrl.role_nm, mft.fact_ennm as factory, mst.sect_nm as section, (SELECT user_fname FROM m_user WHERE user_name = mus.modified_id) as modified_by \n");
+        sql.append("FROM m_user as mus \n");
         sql.append("LEFT JOIN m_roles   as mrl ON mrl.role_id = mus.role_id \n");
         sql.append("LEFT JOIN m_factory as mft ON mft.fact_cd = mus.user_fact_cd \n");
         sql.append("LEFT JOIN m_section as mst ON mst.sect_cd = mus.user_sect_cd AND mst.sect_fact_cd = mus.user_fact_cd \n");

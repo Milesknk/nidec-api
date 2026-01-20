@@ -1,13 +1,16 @@
 package th.co.pentasol.pcs.purchase.entity;
 
 import lombok.Data;
-
+import lombok.EqualsAndHashCode;
+import th.co.pentasol.pcs.purchase.model.DefaultModel;
 import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
-public class PurchasePlanEntity {
-    private String p_order_no;
+@EqualsAndHashCode(callSuper=false)
+public class PurchasePlanEntity extends DefaultModel {
+	private static final long serialVersionUID = 1L;
+	private String p_order_no;
     private Integer p_order_br_no;                                   
     private String prod_no;                                          
     private Integer prod_sub_no;                                     

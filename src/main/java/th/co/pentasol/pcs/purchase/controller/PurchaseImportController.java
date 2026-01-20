@@ -18,15 +18,18 @@ import th.co.pentasol.pcs.purchase.model.UserInfo;
 import th.co.pentasol.pcs.purchase.model.api.ApiResponse;
 import th.co.pentasol.pcs.purchase.model.request.PurchaseFilterModel;
 import th.co.pentasol.pcs.purchase.service.PurchaseImportService;
+import th.co.pentasol.pcs.purchase.service.PurchaseService;
 
 @RestController
 @RequestMapping("v1/purchase")
 public class PurchaseImportController extends AbsController{
     PurchaseImportService purchaseImportService;
+    PurchaseService purchaseService;
     Message message;
 
-    public PurchaseImportController(PurchaseImportService purchaseImportService, Message message) {
+    public PurchaseImportController(PurchaseImportService purchaseImportService, PurchaseService purchaseService, Message message) {
         this.purchaseImportService = purchaseImportService;
+        this.purchaseService = purchaseService;
     	this.message = message;
     }
     
@@ -62,54 +65,54 @@ public class PurchaseImportController extends AbsController{
     }
     
     @PostMapping(value = "/search/receiving", produces = "application/json;charset=UTF-8")
-    public ResponseEntity<ApiResponse> search(@RequestBody PurchaseFilterModel filter) throws Exception {
-        Long rowCount = purchaseImportService.getTotalRecordByCondition(filter);
-        if(rowCount > 0) return responseOK(purchaseImportService.getReceivingDataListByCondition(filter), rowCount, filter.getPageNo(), filter.getPageSize());
+    public ResponseEntity<ApiResponse> searchReceiving(@RequestBody PurchaseFilterModel filter) throws Exception {
+        Long rowCount = purchaseService.getTotalRecordByCondition(filter);
+        if(rowCount > 0) return responseOK(purchaseService.getReceivingDataListByCondition(filter), rowCount, filter.getPageNo(), filter.getPageSize());
         return responseOK();
     }
     
     @PostMapping(value = "/search/kitting", produces = "application/json;charset=UTF-8")
     public ResponseEntity<ApiResponse> searchKitting(@RequestBody PurchaseFilterModel filter) throws Exception, ServiceException {
-        Long rowCount = purchaseImportService.getKittingTotalRecordByCondition(filter);
-        if(rowCount > 0) return responseOK(purchaseImportService.getKittingDataListByCondition(filter), rowCount, filter.getPageNo(), filter.getPageSize());
+        Long rowCount = purchaseService.getKittingTotalRecordByCondition(filter);
+        if(rowCount > 0) return responseOK(purchaseService.getKittingDataListByCondition(filter), rowCount, filter.getPageNo(), filter.getPageSize());
         return responseOK();
     }
     
     @PostMapping(value = "/search/export", produces = "application/json;charset=UTF-8")
     public ResponseEntity<ApiResponse> searchExport(@RequestBody PurchaseFilterModel filter) throws Exception, ServiceException {
-        Long rowCount = purchaseImportService.getExportTotalRecordByCondition(filter);
-        if(rowCount > 0) return responseOK(purchaseImportService.getExportDataListByCondition(filter), rowCount, filter.getPageNo(), filter.getPageSize());
+        Long rowCount = purchaseService.getExportTotalRecordByCondition(filter);
+        if(rowCount > 0) return responseOK(purchaseService.getExportDataListByCondition(filter), rowCount, filter.getPageNo(), filter.getPageSize());
         return responseOK();
     }
     
     @PostMapping(value = "/export/excel", produces = "application/json;charset=UTF-8")
     public ResponseEntity<ApiResponse> exportAPIToExcel(HttpServletRequest request, @Valid @RequestBody PurchaseFilterModel filter) throws Exception, ServiceException {
         UserInfo userInfo = getUserInfo(request);  
-        return responseOK(purchaseImportService.exportAPIToExcel(userInfo,filter,false,""));
+        return responseOK(purchaseService.exportAPIToExcel(userInfo,filter,false,""));
     }
     
     @PostMapping(value = "/search/stock", produces = "application/json;charset=UTF-8")
     public ResponseEntity<ApiResponse> searchStock(@RequestBody PurchaseFilterModel filter) throws Exception, ServiceException {
-        Long rowCount = purchaseImportService.getStockTotalRecordByCondition(filter);
-        if(rowCount > 0) return responseOK(purchaseImportService.getStockDataListByCondition(filter), rowCount, filter.getPageNo(), filter.getPageSize());
+        Long rowCount = purchaseService.getStockTotalRecordByCondition(filter);
+        if(rowCount > 0) return responseOK(purchaseService.getStockDataListByCondition(filter), rowCount, filter.getPageNo(), filter.getPageSize());
         return responseOK();
     }
     
     @PostMapping(value = "/adjust/stock", produces = "application/json;charset=UTF-8") 
     public ResponseEntity<ApiResponse> adjustStock(HttpServletRequest request,@Valid @RequestBody List<AdjustStockModel> clearList) throws Exception, ServiceException {
         UserInfo userInfo = userService.getUserInfo(request);
-        return responseOK(purchaseImportService.adjustStock(clearList, false, userInfo), message.getUpdatedMessage(userInfo.getLocale()));
+        return responseOK(purchaseService.adjustStock(clearList, false, userInfo), message.getUpdatedMessage(userInfo.getLocale()));
     }
     
     @PostMapping(value = "/re-mapping", produces = "application/json;charset=UTF-8") 
     public ResponseEntity<ApiResponse> reMapping(HttpServletRequest request,@Valid @RequestBody AdjustStockModel data) throws Exception, ServiceException {
         UserInfo userInfo = userService.getUserInfo(request);
-        return responseOK(purchaseImportService.reMapping(data,userInfo), message.getUpdatedMessage(userInfo.getLocale()));
+        return responseOK(purchaseService.reMapping(data,userInfo), message.getUpdatedMessage(userInfo.getLocale()));
     }
     
     @PostMapping(value = "/re-mapping-list", produces = "application/json;charset=UTF-8") 
     public ResponseEntity<ApiResponse> reMappingList(HttpServletRequest request,@Valid @RequestBody List<ReceivingModel> reMappingList) throws Exception, ServiceException {
         UserInfo userInfo = userService.getUserInfo(request);
-        return responseOK(purchaseImportService.reMappingList(reMappingList,userInfo), message.getUpdatedMessage(userInfo.getLocale()));
+        return responseOK(purchaseService.reMappingList(reMappingList,userInfo), message.getUpdatedMessage(userInfo.getLocale()));
     }
 }

@@ -1,18 +1,16 @@
 package th.co.pentasol.pcs.purchase.component;
 
-
 import lombok.extern.slf4j.Slf4j;
 import th.co.pentasol.pcs.purchase.daoimpl.PurchaseDaoImpl;
 import th.co.pentasol.pcs.purchase.model.KittingModel;
 import th.co.pentasol.pcs.purchase.model.UserInfo;
 import th.co.pentasol.pcs.purchase.model.api.ApiMessage;
 import th.co.pentasol.pcs.purchase.model.request.PurchaseFilterModel;
-import th.co.pentasol.pcs.purchase.service.PurchaseImportService;
+import th.co.pentasol.pcs.purchase.service.PurchaseService;
 import th.co.pentasol.pcs.purchase.service.WebClientService;
 import th.co.pentasol.pcs.purchase.util.DateTimeUtil;
 import th.co.pentasol.pcs.purchase.util.MessageType;
 import th.co.pentasol.pcs.purchase.util.NumberUtil;
-
 import org.apache.avalon.framework.service.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
@@ -21,11 +19,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
-
 import javassist.expr.NewArray;
-
 import org.springframework.context.MessageSource;
-
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,8 +39,8 @@ import java.time.format.DateTimeFormatter;
 public class AutoGetDataPicking extends WebClientService{
 	     
     PurchaseFilterModel filter = new PurchaseFilterModel();
-    PurchaseImportService purchase;
-    public AutoGetDataPicking(PurchaseImportService purchase) {
+    PurchaseService purchase;
+    public AutoGetDataPicking(PurchaseService purchase) {
 		this.purchase = purchase;
 	}
 

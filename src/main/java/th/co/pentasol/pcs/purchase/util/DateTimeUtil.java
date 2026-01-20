@@ -238,6 +238,17 @@ public class DateTimeUtil {
         return date;
     }
 
+    public static Date convertyyyyMMddHHmmssFormatToDate(String datestr) {
+        Date date = null;
+        try{
+                Date dt = yyyyMMddHHmmssFormat.parse(datestr);
+                date = new Date(dt.getTime());
+        }catch(Exception e){
+            System.out.println("Can't parse to calendar date : " + datestr);
+        }
+        return date;
+    }
+
     public static String convertDateToyyyyMMddHHmmss(Object date) {
         if(date != null){
             StringBuilder datestr = new StringBuilder(yyyyMMddHHmmssFormat.format(((Date) date).getTime()));
