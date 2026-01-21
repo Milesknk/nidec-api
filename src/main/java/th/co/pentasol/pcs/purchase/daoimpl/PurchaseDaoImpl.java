@@ -185,6 +185,7 @@ public class PurchaseDaoImpl{
     }
     
     private StringBuilder selectListExportSql(boolean count, PurchaseFilterModel filter){
+    	boolean hasfilter = false;
         StringBuilder sql = new StringBuilder("\n");
         sql.append("SELECT ktg.kitting_no, 0 AS rev_no, ktg.id, ktg.item_no, ktg.part_code, item.item_nm1 AS part_name, \n"); 
         sql.append("ktg.material_slip, ktg.qty, ktg.user_id, ktg.created_at, ktg.remarks, ktg.model, ktg.part_group, \n"); 
@@ -208,13 +209,25 @@ public class PurchaseDaoImpl{
         sql.append("IFNULL(box_h.received_flg,0) AS pd_flg, box_h.pd_user, box_h.received_date AS pd_date, box_h.received_time AS pd_time, \n"); 
         sql.append("ng_pd.reason AS pd_remark \n");
         sql.append("FROM kitting_data AS ktg \n");  
-        sql.append("LEFT OUTER JOIN m_items AS item ON item.item_cd = ktg.part_code \n"); 
-        sql.append("LEFT OUTER JOIN rfid_tag AS rfid ON rfid.rfid_no = ktg.rfid_no \n"); 
-        sql.append("LEFT OUTER JOIN receiving_data AS rcv ON rcv.rcv_link_no = rfid.rcv_link_no \n"); 
+        sql.append("INNER JOIN m_items AS item ON item.item_cd = ktg.part_code \n"); 
+        sql.append("INNER JOIN rfid_tag AS rfid ON rfid.rfid_no = ktg.rfid_no \n"); 
+        sql.append("INNER JOIN receiving_data AS rcv ON rcv.rcv_link_no = rfid.rcv_link_no \n"); 
         sql.append("AND rcv.rfid_no = rfid.rfid_no AND rcv.received_flg = 1 AND rcv.deleted_flg = 0 \n");  
-        sql.append("LEFT OUTER JOIN pur_result AS res ON res.p_order_no = rcv.p_order_no AND res.item_cd = rcv.part_code \n");
-        sql.append("LEFT OUTER JOIN st_move AS move ON move.item_cd = ktg.part_code AND move.src_lot_no = res.p_result_lot_no \n");
-        sql.append("AND move.lot_no = ktg.id AND move.place_cd = ktg.storage_location_sap \n"); 
+        if(Util.isNotEmpty(filter.getRcv_link_no())) {
+        	sql.append("AND rcv.rcv_link_no = :rcv_link_no ");
+	 		hasfilter = true;
+        }
+        sql.append("INNER JOIN pur_result AS res ON res.p_order_no = rcv.p_order_no AND res.item_cd = rcv.part_code \n");
+        sql.append("INNER JOIN st_move AS move ON move.item_cd = ktg.part_code AND move.src_lot_no = res.p_result_lot_no \n");
+        sql.append("AND move.lot_no = ktg.id AND move.place_cd = rcv.locate_name \n"); 
+        if(!Util.isNullValue(filter.getIssued_date_from())) {
+        	sql.append("AND move.issued_date >= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getIssued_date_from())) + " \n");
+	 		hasfilter = true;
+        }
+        if(!Util.isNullValue(filter.getIssued_date_to())) {
+        	sql.append("AND move.issued_date <= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getIssued_date_to())) + " \n");
+	 		hasfilter = true;
+        }
         sql.append("LEFT OUTER JOIN rfid_box_detail AS box_d ON box_d.rfid_no = ktg.rfid_box AND box_d.kitting_no = ktg.kitting_no \n");
         sql.append("AND box_d.part_code = ktg.part_code AND box_d.item_no = ktg.item_no \n");
         sql.append("LEFT OUTER JOIN rfid_box_header AS box_h ON box_h.rfid_no = box_d.rfid_no AND box_h.box_flg = 1 \n");
@@ -233,54 +246,39 @@ public class PurchaseDaoImpl{
         sql.append("AND rcv_1.received_flg = 1 AND rcv_1.deleted_flg = 0 \n");  
         sql.append("LEFT OUTER JOIN pur_result AS res_1 ON res_1.p_order_no = rcv_1.p_order_no AND res_1.item_cd = rcv_1.part_code \n");
         sql.append("WHERE ktg.issued_flg = 1 \n");
-        if(!Objects.isNull(filter)){ 
-        	boolean hasfilter = false;
-    	 	if(!Util.isNullValue(filter.getBox_from_date())) {
-    	 		sql.append("AND box_h.box_date >= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getBox_from_date())) + " \n");
-    	 		hasfilter = true;
-    	 	}
-    	 	if(!Util.isNullValue(filter.getBox_to_date())) {
-    	 		sql.append("AND box_h.box_date <= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getBox_to_date())) + " \n");
-    	 		hasfilter = true;
-    	 	}
-            if(!Util.isNullValue(filter.getIssued_date_from())) {
-            	sql.append("AND move.issued_date >= " + DateTimeUtil.convertStringToDateYYYYMMDD(DateTimeUtil.convertDateToyyyyMMdd(filter.getIssued_date_from())) + " \n");
-    	 		hasfilter = true;
-            }
-            if(!Util.isNullValue(filter.getIssued_date_to())) {
-            	sql.append("AND move.issued_date <= " + DateTimeUtil.convertStringToDateYYYYMMDD(DateTimeUtil.convertDateToyyyyMMdd(filter.getIssued_date_to())) + " \n");
-    	 		hasfilter = true;
-            }
-            if(Util.isNotEmpty(filter.getKitting_no())) {
-            	sql.append("AND ktg.kitting_no = :kitting_no ");
-            	filter.setSortBy("item_no");
-    	 		hasfilter = true;
-            } 
-            if(Util.isNotEmpty(filter.getRcv_link_no())) {
-            	sql.append("AND rcv.rcv_link_no = :rcv_link_no ");
-    	 		hasfilter = true;
-            }
-            if(!Util.isNullValue(filter.getFrom_date()) || !Util.isNullValue(filter.getTo_date())) { 
-            	if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND SUBSTR(ktg.created_at,1,10) >= " + DateTimeUtil.convertStringToDateYYYYMMDD(DateTimeUtil.convertDateToyyyyMMdd(filter.getFrom_date())) + " \n" );
-            	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND SUBSTR(ktg.created_at,1,10) <= " + DateTimeUtil.convertStringToDateYYYYMMDD(DateTimeUtil.convertDateToyyyyMMdd(filter.getTo_date())) + " \n");
-        		hasfilter = true;
-            }
-            if(!hasfilter) {
-                sql.append("AND SUBSTR(ktg.created_at,1,10) >= DATE_FORMAT(NOW(),'%Y%m%d') \n" );
-                sql.append("AND SUBSTR(ktg.created_at,1,10) <= DATE_FORMAT(NOW(),'%Y%m%d') \n");
-            }
-            sql.append("GROUP BY ktg.kitting_no, ktg.part_code, ktg.item_no, ktg.id \n");
-            if(filter.isWhSent()) sql.append("AND IFNULL(box_h.box_flg,0) = 1 ");
-            if(filter.isPdReceived()) sql.append("AND IFNULL(box_h.received_flg,0) = 1 ");
-            if(!count) {
-            	if(!Util.isNullValue(filter.getSortBy())) {
-            		if(filter.getSortBy().equals("")) {
-            			filter.setSortBy("default");
-                		filter.setAscOrder(true);
-                	}
-                	sql.append(SqlUtil.limit(getExportColumnOrderBy(filter), filter.getPageNo(), filter.getPageSize()));
+	 	if(!Util.isNullValue(filter.getBox_from_date())) {
+	 		sql.append("AND box_h.box_date >= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getBox_from_date())) + " \n");
+	 		hasfilter = true;
+	 	}
+	 	if(!Util.isNullValue(filter.getBox_to_date())) {
+	 		sql.append("AND box_h.box_date <= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getBox_to_date())) + " \n");
+	 		hasfilter = true;
+	 	}
+        if(Util.isNotEmpty(filter.getKitting_no())) {
+        	sql.append("AND ktg.kitting_no = :kitting_no ");
+        	filter.setSortBy("item_no");
+	 		hasfilter = true;
+        } 
+        if(!Util.isNullValue(filter.getFrom_date()) || !Util.isNullValue(filter.getTo_date())) { 
+        	if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND SUBSTR(ktg.created_at,1,10) >= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getFrom_date())) + " \n" );
+        	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND SUBSTR(ktg.created_at,1,10) <= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getTo_date())) + " \n");
+    		hasfilter = true;
+        }
+        if(!hasfilter) {
+            sql.append("AND SUBSTR(ktg.created_at,1,10) >= DATE_FORMAT(NOW(),'%Y%m%d') \n" );
+            sql.append("AND SUBSTR(ktg.created_at,1,10) <= DATE_FORMAT(NOW(),'%Y%m%d') \n");
+        }
+        sql.append("GROUP BY ktg.kitting_no, ktg.part_code, ktg.item_no, ktg.id \n");
+        if(filter.isWhSent()) sql.append("AND IFNULL(box_h.box_flg,0) = 1 ");
+        if(filter.isPdReceived()) sql.append("AND IFNULL(box_h.received_flg,0) = 1 ");
+        if(!count) {
+        	if(!Util.isNullValue(filter.getSortBy())) {
+        		if(filter.getSortBy().equals("")) {
+        			filter.setSortBy("default");
+            		filter.setAscOrder(true);
             	}
-            }
+            	sql.append(SqlUtil.limit(getExportColumnOrderBy(filter), filter.getPageNo(), filter.getPageSize()));
+        	}
         }
         return sql;
     }

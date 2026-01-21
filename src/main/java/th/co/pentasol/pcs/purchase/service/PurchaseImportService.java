@@ -48,7 +48,7 @@ public class PurchaseImportService {
     DataSource dataSource;
     PcsConfig pcsConfig;
     
-    public PurchaseImportService( Message message, 
+    public PurchaseImportService(Message message, 
 						        PurchaseImportDaoImpl purchaseImportDao,
 						        PurchasePriceDaoImpl purchasePriceDao,
 						        PurchaseService purchaseService,
@@ -63,6 +63,7 @@ public class PurchaseImportService {
         this.message = message;
         this.purchaseImportDao = purchaseImportDao;
         this.purchaseService = purchaseService;
+        this.purchasePriceDao = purchasePriceDao;
 		this.importDataDao = importDataDao;
 		this.importDataDao = importDataDao;
         this.numberService = numberService;
