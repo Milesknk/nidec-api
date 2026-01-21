@@ -131,7 +131,7 @@ public class PurchaseDaoImpl{
         StringBuilder sql = new StringBuilder("\n");
         sql.append("SELECT ktg.kitting_no, IFNULL(ktg.rfid_no,(SELECT GROUP_CONCAT(rfid_no) FROM kitting_data WHERE kitting_no = ktg.kitting_no \n"); 
         sql.append("AND part_code = ktg.part_code AND rev_no > 0)) AS rfid_no, ktg.rfid_box, ktg.part_code, ktg.material_slip, \n");
-        sql.append("ktg.storage_location_sap, ktg.qty_requested, ktg.part_group, ktg.created_at, IFNULL(usr.user_fname, ktg.user_id) AS modifiedBy \n");
+        sql.append("ktg.storage_location_sap, ktg.qty_requested, ktg.part_group, ktg.created_at, IFNULL(usr.user_fname, ktg.user_id) AS modifiedBy, \n");
         sql.append("DATE_FORMAT(ktg.created_at,'%Y-%m-%d') AS createdDate, DATE_FORMAT(ktg.created_at,'%Y-%m-%d HH:mm:ss') AS createdTime \n");
         sql.append("FROM kitting_data as ktg \n"); 
         sql.append("LEFT OUTER JOIN m_user AS usr ON usr.user_name = ktg.user_id AND usr.deleted_flg = 0 \n");
@@ -214,7 +214,7 @@ public class PurchaseDaoImpl{
         sql.append("INNER JOIN receiving_data AS rcv ON rcv.rcv_link_no = rfid.rcv_link_no \n"); 
         sql.append("AND rcv.rfid_no = rfid.rfid_no AND rcv.received_flg = 1 AND rcv.deleted_flg = 0 \n");  
         if(Util.isNotEmpty(filter.getRcv_link_no())) {
-        	sql.append("AND rcv.rcv_link_no = :rcv_link_no ");
+        	sql.append("AND rcv.rcv_link_no LIKE :rcv_link_no ");
 	 		hasfilter = true;
         }
         sql.append("INNER JOIN pur_result AS res ON res.p_order_no = rcv.p_order_no AND res.item_cd = rcv.part_code \n");
@@ -255,7 +255,7 @@ public class PurchaseDaoImpl{
 	 		hasfilter = true;
 	 	}
         if(Util.isNotEmpty(filter.getKitting_no())) {
-        	sql.append("AND ktg.kitting_no = :kitting_no ");
+        	sql.append("AND ktg.kitting_no LIKE :kitting_no ");
         	filter.setSortBy("item_no");
 	 		hasfilter = true;
         } 
@@ -391,14 +391,12 @@ public class PurchaseDaoImpl{
             sql.append("INNER JOIN pur_result AS res ON res.p_order_no = rcv.p_order_no \n");
             sql.append("WHERE rcv.deleted_flg = 0 AND rcv.received_flg = 1 AND res.p_order_no IS NOT NULL \n");
             if(!Objects.isNull(filter)){
-                if(Util.isNotEmpty(filter.getSearch())) sql.append("AND (UPPER(rcv.rcv_no) LIKE UPPER(:search) OR UPPER(rcv.rcv_link_no) LIKE UPPER(:search) " +
-                		"OR UPPER(res.p_result_lot_no) LIKE UPPER(:search)) OR UPPER(rcv.part_code) LIKE UPPER(:search)");
-                if(Util.isNotEmpty(filter.getRcv_no())) sql.append("AND rcv.rcv_no LIKE :rcv.rcv_no ");
-                if(Util.isNotEmpty(filter.getRcv_link_no())) sql.append("AND rcv.rcv_link_no = :rcv.rcv_link_no ");
-                if(Util.isNotEmpty(filter.getPart_code())) sql.append("AND rcv.part_code = :part_code ");
+                if(Util.isNotEmpty(filter.getRcv_no())) sql.append("AND rcv.rcv_no LIKE :rcv_no ");
+                if(Util.isNotEmpty(filter.getRcv_link_no())) sql.append("AND rcv.rcv_link_no LIKE :rcv_link_no ");
+                if(Util.isNotEmpty(filter.getPart_code())) sql.append("AND rcv.part_code LIKE :part_code ");
                 if(Util.isNotEmpty(filter.getPlace_code())) sql.append("AND rcv.place_code = :place_code ");
-                if(Util.isNotEmpty(filter.getLot_no())) sql.append("AND res.p_result_lot_no = :lot_no ");
-                if(filter.getHaveStock()) sql.append("AND rcv.rcv_remain_qtty > 0 ");
+                if(Util.isNotEmpty(filter.getLot_no())) sql.append("AND res.p_result_lot_no LIKE :lot_no ");
+                if(filter.isHaveStock()) sql.append("AND rcv.rcv_remain_qtty > 0 ");
                 if(!count) {
                 	if(filter.getSortBy().equals("")) {
                 		filter.setSortBy("modified_datetime");	
@@ -413,13 +411,13 @@ public class PurchaseDaoImpl{
     		sql.append("IF(lot.first_good_stock_qtty = 0,lot.good_stock_in_qtty,lot.first_good_stock_qtty) AS rcv_plan_qtty, \n");
     		sql.append("lot.next_good_stock_out_qtty AS rcv_result_qtty, lot.good_stock_qtty AS goodStockQtty  \n");
             sql.append("FROM st_lot AS lot \n");
-            sql.append("WHERE lot.stock_yyyymm = '999999' AND lot.work_place_cd NOT IN ('R011','M011','L011') ");
+            sql.append("WHERE lot.stock_yyyymm = '999999' AND lot.work_place_cd NOT IN ('R011','M011','L011') \n");
+            sql.append("AND lot.work_place_cd IN (SELECT place_cd FROM m_places WHERE deleted_flg = 0) \n");
     		if(!Objects.isNull(filter)){
-                if(Util.isNotEmpty(filter.getSearch())) sql.append("AND (UPPER(lot.lot_no) LIKE UPPER(:search) OR UPPER(lot.item_cd) LIKE UPPER(:search)) ");
-                if(Util.isNotEmpty(filter.getPart_code())) sql.append("AND lot.item_cd = :part_code ");
-                if(Util.isNotEmpty(filter.getLot_no())) sql.append("AND lot.lot_no = :lot_no ");
+                if(Util.isNotEmpty(filter.getPart_code())) sql.append("AND lot.item_cd LIKE :part_code ");
+                if(Util.isNotEmpty(filter.getLot_no())) sql.append("AND lot.lot_no LIKE :lot_no ");
                 if(Util.isNotEmpty(filter.getPlace_code())) sql.append("AND lot.work_place_cd = :place_code ");
-                if(filter.getHaveStock()) sql.append("AND lot.good_stock_qtty > 0 ");
+                if(filter.isHaveStock()) sql.append("AND lot.good_stock_qtty > 0 ");
         		sql.append("GROUP BY lot.lot_no,lot.item_cd \n");
                 if(!count) {
                 	if(filter.getSortBy().equals("")) {

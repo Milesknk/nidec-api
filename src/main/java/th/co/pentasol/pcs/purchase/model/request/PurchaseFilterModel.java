@@ -52,5 +52,5 @@ public class PurchaseFilterModel extends Filter {
 	//stock
 	private String groupBy;
 	private String lot_no;
-	private Boolean haveStock;
+	private boolean haveStock;
 }
