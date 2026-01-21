@@ -99,12 +99,11 @@ public class PurchaseService {
         if(!dataList.isEmpty()) {
         	for(KittingModel data : dataList) {
         		HashMap<String, Object> res = new HashMap<String, Object>();
-            	data.setRowNo(rowNo);
             	data.setWh_date_str(data.getWh_date() == null ? "" : DateTimeUtil.convertDateToyyyyMMddHHmmss(DateTimeUtil.convertNumbericToDate(data.getWh_date())).substring(0, 10)+" "+data.getWh_time());
             	data.setPd_date_str(data.getPd_date() == null ? "" : DateTimeUtil.convertDateToyyyyMMddHHmmss(DateTimeUtil.convertNumbericToDate(data.getPd_date())).substring(0, 10)+" "+data.getPd_time());
             	data.setCreated_date(data.getCreated_at().substring(0, 10));
             	data.setCreated_time(data.getCreated_at().substring(11,19));
-            	res.put("row_no",data.getRowNo());
+            	res.put("row_no", rowNo);
             	res.put("kitting_no",data.getKitting_no());
             	res.put("id",data.getId());
             	res.put("rcv_link_no",data.getIssued_from_tag());

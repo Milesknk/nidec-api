@@ -1,7 +1,6 @@
 package th.co.pentasol.pcs.purchase.daoimpl;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -187,66 +186,69 @@ public class PurchaseDaoImpl{
     
     private StringBuilder selectListExportSql(boolean count, PurchaseFilterModel filter){
         StringBuilder sql = new StringBuilder("\n");
-        sql.append("SELECT ktg.id, IF(ktg.rev_no != 0,0,ktg.rev_no) AS rev_no, ktg.kitting_no, ktg.item_no,ktg.part_code, \n");
-        sql.append("IF(ktg.rev_no != 0,(SELECT qty_requested FROM kitting_data WHERE kitting_no = ktg.kitting_no AND id = ktg.id AND part_code = ktg.part_code \n");
-        sql.append("AND rev_no = 0),ktg.qty_requested) AS qty_requested, item.item_nm1 AS part_name, \n");
-        sql.append("ktg.material_slip,ktg.qty, ktg.user_id, ktg.created_at, ktg.remarks, ktg.model, ktg.part_group, ktg.types,ktg.pd_receive, \n");
-        sql.append("item.item_group_3_div AS dwg_no,item.item_group_2_div AS product, \n");
-        sql.append("IFNULL((SELECT GROUP_CONCAT(t.rcv_link_no) FROM rfid_tag AS t \n");
-        sql.append("INNER JOIN kitting_data AS k ON k.rfid_no = t.rfid_no AND k.deleted_flg = 0 \n"); 
-        sql.append("WHERE t.deleted_flg = 0 AND k.kitting_no = ktg.kitting_no AND k.item_no = ktg.item_no AND k.rev_no > 0 \n");
-        sql.append("GROUP BY k.kitting_no,k.item_no),rfid.rcv_link_no) AS issued_from_tag, \n");
-        sql.append("IF(rcv.received_flg IS NULL AND ktg.issued_flg = 1,(SELECT r.group_code FROM kitting_data AS k \n"); 
-        sql.append("INNER JOIN receiving_data AS r ON r.rfid_no = k.rfid_no AND r.deleted_flg = 0 \n"); 
-        sql.append("WHERE k.kitting_no = ktg.kitting_no AND k.part_code = ktg.part_code AND k.rev_no = 1),rcv.group_code) AS group_code, \n");
-        sql.append("IF(rcv.received_flg IS NULL AND ktg.issued_flg = 1,(SELECT r.rcv_inv FROM kitting_data AS k \n"); 
-        sql.append("INNER JOIN receiving_data AS r ON r.rfid_no = k.rfid_no AND r.deleted_flg = 0 \n"); 
-        sql.append("WHERE k.kitting_no = ktg.kitting_no AND k.part_code = ktg.part_code AND k.rev_no = 1),rcv.rcv_inv) AS rcv_inv, \n");
-        sql.append("IF(rcv.vd_name IS NULL AND ktg.issued_flg = 1,(SELECT r.vd_name FROM kitting_data AS k \n"); 
-        sql.append("INNER JOIN receiving_data AS r ON r.rfid_no = k.rfid_no AND r.deleted_flg = 0 \n"); 
-        sql.append("WHERE k.kitting_no = ktg.kitting_no AND k.part_code = ktg.part_code AND k.rev_no = 1),rcv.vd_name) AS vd_name, \n");
-        sql.append("IFNULL(IF(ktg.issued_flg = 1,1,rcv.received_flg),0) AS received_flg, \n");
-        sql.append("IF(res.user_id IS NULL AND ktg.issued_flg = 1,(SELECT p.user_id FROM kitting_data AS k \n"); 
-        sql.append("INNER JOIN receiving_data AS r ON r.rfid_no = k.rfid_no AND r.deleted_flg = 0 \n"); 
-        sql.append("INNER JOIN pur_result AS p ON p.p_order_no = r.p_order_no \n");
-        sql.append("WHERE k.kitting_no = ktg.kitting_no AND k.part_code = ktg.part_code AND k.rev_no = 1),res.user_id) AS received_user, \n");
-        sql.append("IF(res.p_result_date IS NULL AND ktg.issued_flg = 1,(SELECT p.p_result_date FROM kitting_data AS k \n"); 
-        sql.append("INNER JOIN receiving_data AS r ON r.rfid_no = k.rfid_no AND r.deleted_flg = 0 \n"); 
-        sql.append("INNER JOIN pur_result AS p ON p.p_order_no = r.p_order_no \n");
-        sql.append("WHERE k.kitting_no = ktg.kitting_no AND k.part_code = ktg.part_code AND k.rev_no = 1),res.p_result_date) AS received_date, \n");
-        sql.append("IF(res.p_result_time_act IS NULL AND ktg.issued_flg = 1,(SELECT p.p_result_time_act FROM kitting_data AS k \n"); 
-        sql.append("INNER JOIN receiving_data AS r ON r.rfid_no = k.rfid_no AND r.deleted_flg = 0 \n"); 
-        sql.append("INNER JOIN pur_result AS p ON p.p_order_no = r.p_order_no \n");
-        sql.append("WHERE k.kitting_no = ktg.kitting_no AND k.part_code = ktg.part_code AND k.rev_no = 1),res.p_result_time_act) AS received_time, \n");
-        sql.append("IFNULL(ktg.issued_flg,0) AS issued_flg,move.user_id AS issued_user,move.issued_date,move.issued_time, \n");
-        sql.append("IFNULL(box_h.box_flg,0) AS wh_flg,box_h.wh_user,box_h.box_date AS wh_date,box_h.box_time AS wh_time, \n");
-        sql.append("(SELECT reason FROM move_ng WHERE kitting_no = ktg.kitting_no AND part_code = ktg.part_code AND item_no = ktg.item_no AND menu = 'W/H Sending') AS wh_remark, \n");
-        sql.append("(SELECT reason FROM move_ng WHERE kitting_no = ktg.kitting_no AND part_code = ktg.part_code AND item_no = ktg.item_no AND menu = 'PD Receiving') AS pd_remark, \n");
-        sql.append("IFNULL(box_h.received_flg,0) AS pd_flg,box_h.pd_user,box_h.received_date AS pd_date,box_h.received_time AS pd_time \n"); 
-        sql.append("FROM kitting_data AS ktg \n"); 
-        sql.append("INNER JOIN m_items AS item ON item.item_cd = ktg.part_code \n"); 
-        sql.append("INNER JOIN rfid_tag AS rfid ON rfid.rfid_no = ktg.rfid_no \n"); 
-        sql.append("INNER JOIN receiving_data AS rcv ON rcv.rcv_link_no = rfid.rcv_link_no AND rcv.deleted_flg = 0 \n"); 
-        sql.append("INNER JOIN pur_result AS res ON res.p_order_no = rcv.p_order_no \n"); 
-        sql.append("INNER JOIN st_move AS move ON move.item_cd = ktg.part_code AND move.lot_no = ktg.id \n");
-        sql.append("INNER JOIN rfid_box_header AS box_h ON box_h.rfid_no = ktg.rfid_box \n");
-        sql.append("WHERE ktg.issued_flg = 1 AND box_h.box_date IS NOT NULL \n");
+        sql.append("SELECT ktg.kitting_no, 0 AS rev_no, ktg.id, ktg.item_no, ktg.part_code, item.item_nm1 AS part_name, \n"); 
+        sql.append("ktg.material_slip, ktg.qty, ktg.user_id, ktg.created_at, ktg.remarks, ktg.model, ktg.part_group, \n"); 
+        sql.append("ktg.types,ktg.pd_receive, item.item_group_3_div AS dwg_no,item.item_group_2_div AS product, \n"); 
+        sql.append("ktg_0.qty_requested AS qty_requested, \n"); 
+        sql.append("IFNULL((SELECT GROUP_CONCAT(t.rcv_link_no) FROM kitting_data AS k \n");
+        sql.append("INNER JOIN rfid_tag AS t ON t.rfid_no = k.rfid_no AND t.deleted_flg = 0 \n");  
+        sql.append("WHERE k.deleted_flg = 0 AND k.kitting_no = ktg.kitting_no AND k.item_no = ktg.item_no \n"); 
+        sql.append("AND k.id = ktg.id AND k.part_code = ktg.part_code AND k.rev_no > 0  \n");
+        sql.append("GROUP BY k.kitting_no,k.part_code,k.item_no,k.id),rfid.rcv_link_no) AS issued_from_tag, \n"); 
+        sql.append("IFNULL(rcv.group_code, rcv_1.group_code) AS group_code, \n"); 
+        sql.append("IFNULL(rcv.rcv_inv, rcv_1.rcv_inv) AS rcv_inv, \n"); 
+        sql.append("IFNULL(rcv.vd_name, rcv_1.vd_name) AS vd_name, \n"); 
+        sql.append("IFNULL(IFNULL(rcv.received_flg, rcv_1.received_flg),0) AS received_flg, \n"); 
+        sql.append("IFNULL(res.user_id, res_1.user_id) AS received_user, \n"); 
+        sql.append("IFNULL(res.p_result_date, res_1.p_result_date) AS received_date, \n"); 
+        sql.append("IFNULL(res.p_result_time_act, res_1.p_result_time_act) AS received_time, \n"); 
+        sql.append("ktg.issued_flg, move.user_id AS issued_user, move.issued_date, move.issued_time, \n"); 
+        sql.append("IFNULL(box_h.box_flg,0) AS wh_flg, box_h.wh_user, box_h.box_date AS wh_date, box_h.box_time AS wh_time, \n"); 
+        sql.append("ng_wh.reason AS wh_remark, \n"); 
+        sql.append("IFNULL(box_h.received_flg,0) AS pd_flg, box_h.pd_user, box_h.received_date AS pd_date, box_h.received_time AS pd_time, \n"); 
+        sql.append("ng_pd.reason AS pd_remark \n");
+        sql.append("FROM kitting_data AS ktg \n");  
+        sql.append("LEFT OUTER JOIN m_items AS item ON item.item_cd = ktg.part_code \n"); 
+        sql.append("LEFT OUTER JOIN rfid_tag AS rfid ON rfid.rfid_no = ktg.rfid_no \n"); 
+        sql.append("LEFT OUTER JOIN receiving_data AS rcv ON rcv.rcv_link_no = rfid.rcv_link_no \n"); 
+        sql.append("AND rcv.rfid_no = rfid.rfid_no AND rcv.received_flg = 1 AND rcv.deleted_flg = 0 \n");  
+        sql.append("LEFT OUTER JOIN pur_result AS res ON res.p_order_no = rcv.p_order_no AND res.item_cd = rcv.part_code \n");
+        sql.append("LEFT OUTER JOIN st_move AS move ON move.item_cd = ktg.part_code AND move.src_lot_no = res.p_result_lot_no \n");
+        sql.append("AND move.lot_no = ktg.id AND move.place_cd = ktg.storage_location_sap \n"); 
+        sql.append("LEFT OUTER JOIN rfid_box_detail AS box_d ON box_d.rfid_no = ktg.rfid_box AND box_d.kitting_no = ktg.kitting_no \n");
+        sql.append("AND box_d.part_code = ktg.part_code AND box_d.item_no = ktg.item_no \n");
+        sql.append("LEFT OUTER JOIN rfid_box_header AS box_h ON box_h.rfid_no = box_d.rfid_no AND box_h.box_flg = 1 \n");
+        sql.append("LEFT OUTER JOIN move_ng AS ng_wh ON ng_wh.kitting_no = ktg.kitting_no \n"); 
+        sql.append("AND ng_wh.part_code = ktg.part_code AND ng_wh.lot_no = ktg.id AND ng_wh.rfid_no = ktg.rfid_box \n"); 
+        sql.append("AND ng_wh.item_no = ktg.item_no AND ng_wh.menu = 'W/H Sending' \n");
+        sql.append("LEFT OUTER JOIN move_ng AS ng_pd ON ng_pd.kitting_no = ktg.kitting_no \n"); 
+        sql.append("AND ng_pd.part_code = ktg.part_code AND ng_pd.lot_no = ktg.id AND ng_pd.rfid_no = ktg.rfid_box \n"); 
+        sql.append("AND ng_pd.item_no = ktg.item_no AND ng_pd.menu = 'PD Receiving' \n");
+        sql.append("LEFT OUTER JOIN kitting_data AS ktg_0 ON ktg_0.kitting_no = ktg.kitting_no AND ktg_0.item_no = ktg.item_no \n"); 
+        sql.append("AND ktg_0.id = ktg.id AND ktg_0.part_code = ktg.part_code AND ktg_0.rev_no = 0 \n");
+        sql.append("LEFT OUTER JOIN kitting_data AS ktg_1 ON ktg_1.kitting_no = ktg.kitting_no AND ktg_1.item_no = ktg.item_no \n"); 
+        sql.append("AND ktg_1.id = ktg.id AND ktg_1.part_code = ktg.part_code AND ktg_1.rev_no = 1 \n");
+        sql.append("LEFT OUTER JOIN rfid_tag AS rfid_1 ON rfid_1.rfid_no = ktg_1.rfid_no \n"); 
+        sql.append("LEFT OUTER JOIN receiving_data AS rcv_1 ON rcv_1.rfid_no = rfid_1.rfid_no AND rcv_1.rcv_link_no = rfid_1.rcv_link_no \n"); 
+        sql.append("AND rcv_1.received_flg = 1 AND rcv_1.deleted_flg = 0 \n");  
+        sql.append("LEFT OUTER JOIN pur_result AS res_1 ON res_1.p_order_no = rcv_1.p_order_no AND res_1.item_cd = rcv_1.part_code \n");
+        sql.append("WHERE ktg.issued_flg = 1 \n");
         if(!Objects.isNull(filter)){ 
         	boolean hasfilter = false;
     	 	if(!Util.isNullValue(filter.getBox_from_date())) {
-    	 		sql.append("AND DATE_FORMAT(box_h.box_date,'%Y-%m-%d') >= DATE_FORMAT(:box_from_date ,'%Y-%m-%d') \n");
+    	 		sql.append("AND box_h.box_date >= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getBox_from_date())) + " \n");
     	 		hasfilter = true;
     	 	}
     	 	if(!Util.isNullValue(filter.getBox_to_date())) {
-    	 		sql.append("AND DATE_FORMAT(box_h.box_date,'%Y-%m-%d') <= DATE_FORMAT(:box_to_date ,'%Y-%m-%d') \n");
+    	 		sql.append("AND box_h.box_date <= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getBox_to_date())) + " \n");
     	 		hasfilter = true;
     	 	}
             if(!Util.isNullValue(filter.getIssued_date_from())) {
-            	sql.append("AND DATE_FORMAT(move.issued_date,'%Y-%m-%d') >= DATE_FORMAT(:issued_date_from ,'%Y-%m-%d') \n");
+            	sql.append("AND move.issued_date >= " + DateTimeUtil.convertStringToDateYYYYMMDD(DateTimeUtil.convertDateToyyyyMMdd(filter.getIssued_date_from())) + " \n");
     	 		hasfilter = true;
             }
             if(!Util.isNullValue(filter.getIssued_date_to())) {
-            	sql.append("AND DATE_FORMAT(move.issued_date,'%Y-%m-%d') <= DATE_FORMAT(:issued_date_to ,'%Y-%m-%d') \n");
+            	sql.append("AND move.issued_date <= " + DateTimeUtil.convertStringToDateYYYYMMDD(DateTimeUtil.convertDateToyyyyMMdd(filter.getIssued_date_to())) + " \n");
     	 		hasfilter = true;
             }
             if(Util.isNotEmpty(filter.getKitting_no())) {
@@ -259,34 +261,33 @@ public class PurchaseDaoImpl{
     	 		hasfilter = true;
             }
             if(!Util.isNullValue(filter.getFrom_date()) || !Util.isNullValue(filter.getTo_date())) { 
-            	if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y-%m-%d') >= DATE_FORMAT(:from_date ,'%Y-%m-%d') \n" );
-            	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y-%m-%d') <= DATE_FORMAT(:to_date ,'%Y-%m-%d') \n");
+            	if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND SUBSTR(ktg.created_at,1,10) >= " + DateTimeUtil.convertStringToDateYYYYMMDD(DateTimeUtil.convertDateToyyyyMMdd(filter.getFrom_date())) + " \n" );
+            	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND SUBSTR(ktg.created_at,1,10) <= " + DateTimeUtil.convertStringToDateYYYYMMDD(DateTimeUtil.convertDateToyyyyMMdd(filter.getTo_date())) + " \n");
         		hasfilter = true;
             }
             if(!hasfilter) {
-            	filter.setFrom_date(DateTimeUtil.convertDateToyyyyMMdd(new Date()));
-            	filter.setTo_date(filter.getFrom_date());
-                if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y-%m-%d') >= DATE_FORMAT(:from_date ,'%Y-%m-%d') \n" );
-                if(!Util.isNullValue(filter.getTo_date())) sql.append("AND DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y-%m-%d') <= DATE_FORMAT(:to_date ,'%Y-%m-%d') \n");
+                sql.append("AND SUBSTR(ktg.created_at,1,10) >= DATE_FORMAT(NOW(),'%Y%m%d') \n" );
+                sql.append("AND SUBSTR(ktg.created_at,1,10) <= DATE_FORMAT(NOW(),'%Y%m%d') \n");
             }
-            sql.append("GROUP BY ktg.kitting_no,ktg.part_code,ktg.item_no \n");
+            sql.append("GROUP BY ktg.kitting_no, ktg.part_code, ktg.item_no, ktg.id \n");
             if(filter.isWhSent()) sql.append("AND IFNULL(box_h.box_flg,0) = 1 ");
             if(filter.isPdReceived()) sql.append("AND IFNULL(box_h.received_flg,0) = 1 ");
             if(!count) {
             	if(!Util.isNullValue(filter.getSortBy())) {
             		if(filter.getSortBy().equals("")) {
-                		filter.setSortBy("modified_datetime");	
-                		filter.setAscOrder(false);
+            			filter.setSortBy("default");
+                		filter.setAscOrder(true);
                 	}
                 	sql.append(SqlUtil.limit(getExportColumnOrderBy(filter), filter.getPageNo(), filter.getPageSize()));
             	}
-            }else sql.append("ORDER BY ktg.kitting_no,ktg.item_no ASC \n"); 
+            }
         }
         return sql;
     }
     
     private String getExportColumnOrderBy(PurchaseFilterModel filter){
         Map<String, String> columns = Map.of(
+        		"default", "ktg.kitting_no, ktg.item_no",
                 "kitting_no", "ktg.kitting_no",
                 "item_no", "ktg.item_no",
                 "id", "ktg.id",

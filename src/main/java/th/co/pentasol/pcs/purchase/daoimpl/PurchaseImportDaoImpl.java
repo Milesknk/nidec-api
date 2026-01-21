@@ -225,16 +225,11 @@ public class PurchaseImportDaoImpl{
         sql.append("modified_datetime = NULL, ");
         sql.append("created_datetime = now() ");
         sql.append("ON DUPLICATE KEY UPDATE ");
-		sql.append("id = :id, ");
 		sql.append("material_slip = :material_slip , ");
-		sql.append("storage_location_sap = :storage_location_sap, ");
 		sql.append("posting_date = :posting_date, ");
 		sql.append("dcument_date = :dcument_date, ");
 		sql.append("user_login  = :user_login , ");
-		sql.append("kitting_no  = :kitting_no , ");
 		sql.append("part_group  = :part_group, ");
-		sql.append("part_code  = :part_code , ");
-		sql.append("qty  = :qty , ");
 		sql.append("shift  = :shift , ");
 		sql.append("pd_receive  = :pd_receive , ");
 		sql.append("remarks  = :remarks , ");
@@ -249,7 +244,6 @@ public class PurchaseImportDaoImpl{
 		sql.append("approved_datetime = :approved_datetime, ");
         sql.append("item_no = :item_no, ");
         sql.append("part_name = :part_name, ");
-        sql.append("qty_requested = :qty_requested, ");
         sql.append("remark = :remark, ");
         sql.append("rev = :rev, ");
         sql.append("deleted_flg = 0, ");

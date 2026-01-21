@@ -397,7 +397,7 @@ public class PurchaseImportService {
                 importNoEntity.setSerialNo(importNoEntity.getSerialNo() + 1);
                 numberDao.insert(importNoEntity);
 
-                importNo =  importNoEntity.getHeaderString().concat(StringUtils.leftPad(Integer.toString(importNoEntity.getSerialNo()), importNoEntity.getDigits(), '0'));
+                importNo = importNoEntity.getHeaderString().concat(StringUtils.leftPad(Integer.toString(importNoEntity.getSerialNo()), importNoEntity.getDigits(), '0'));
                 List<TrnImportDataEntity> dataList = getSaveListToImportDataKitting(saveList,importNo,userInfo.getUserName());//add column list
                              
                 if(Util.isNotEmpty(dataList)) {
@@ -415,7 +415,7 @@ public class PurchaseImportService {
                         		PurchasePriceEntity purchasePriceEntity = purchasePriceDao.findBySupplierAndItemAndDate("NIDEC", order.getColumn9(),DateTimeUtil.convertDateToNumeric(DateTimeUtil.convertStringToDateYYYYMMDD(order.getColumn20().substring(0, 9))));
                         		if(Objects.isNull(purchasePriceEntity)) {
             						order.setValid(false);
-            						order.setMessage(message.getMsg("msg.not.found.sale.price", userInfo.getLocale()));
+            						order.setMessage(message.getMsg("msg.not.found.purchase.price", userInfo.getLocale()));
             					}
             					
             					ItemEntity itemEntity = Objects.isNull(purchasePriceEntity) ? null : itemDao.findOneByCode(purchasePriceEntity.getItem_cd());	
