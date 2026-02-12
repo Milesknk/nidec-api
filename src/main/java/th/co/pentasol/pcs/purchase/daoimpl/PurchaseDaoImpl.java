@@ -260,8 +260,8 @@ public class PurchaseDaoImpl{
 	 		hasfilter = true;
         } 
         if(!Util.isNullValue(filter.getFrom_date()) || !Util.isNullValue(filter.getTo_date())) { 
-        	if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND SUBSTR(ktg.created_at,1,10) >= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getFrom_date())) + " \n" );
-        	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND SUBSTR(ktg.created_at,1,10) <= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getTo_date())) + " \n");
+        	if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND REPLACE(SUBSTR(ktg.created_at,1,10),'-','') >= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getFrom_date())) + " \n" );
+        	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND REPLACE(SUBSTR(ktg.created_at,1,10),'-','') <= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getTo_date())) + " \n");
     		hasfilter = true;
         }
         if(!hasfilter) {
