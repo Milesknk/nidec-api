@@ -1,6 +1,7 @@
 package th.co.pentasol.pcs.purchase.daoimpl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -36,7 +37,6 @@ public class PurchaseDaoImpl{
     	///For rcv
         if(Util.isNotEmpty(filter.getRcv_no())) filter.setRcv_no(SqlUtil.valueLike(filter.getRcv_no()));
         if(Util.isNotEmpty(filter.getRcv_link_no())) filter.setRcv_link_no(SqlUtil.valueLike(filter.getRcv_link_no()));
-        if(Util.isNotEmpty(filter.getRfid_no())) filter.setRfid_no(SqlUtil.valueLike(filter.getRfid_no()));
         if(Util.isNotEmpty(filter.getRcv_run_id())) filter.setRcv_run_id(SqlUtil.valueLike(filter.getRcv_run_id()));
         if(Util.isNotEmpty(filter.getRcv_cavno())) filter.setRcv_cavno(SqlUtil.valueLike(filter.getRcv_cavno()));
         if(Util.isNotEmpty(filter.getPart_code())) filter.setPart_code(SqlUtil.valueLike(filter.getPart_code()));
@@ -47,11 +47,23 @@ public class PurchaseDaoImpl{
         
         //For kitting
         if(Util.isNotEmpty(filter.getKitting_no())) filter.setKitting_no(SqlUtil.valueLike(filter.getKitting_no()));
+        if(Util.isNotEmpty(filter.getRfid_no())) filter.setRfid_no(SqlUtil.valueLike(filter.getRfid_no()));
+        if(Util.isNotEmpty(filter.getRfid_box())) filter.setRfid_box(SqlUtil.valueLike(filter.getRfid_box()));
+        if(Util.isNotEmpty(filter.getPart_group())) filter.setPart_group(SqlUtil.valueLike(filter.getPart_group()));
+        if(Util.isNotEmpty(filter.getModel())) filter.setModel(SqlUtil.valueLike(filter.getModel()));
         
-        //For export
+        //For export (Ex. yyyy-mm-dd -> yyyymmdd) Remark : Do not change name of filter below (NIDEC use) 
+    	if(!Objects.isNull(filter.getFrom_date())) filter.setFrom_date(DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getFrom_date())));
+    	if(!Objects.isNull(filter.getTo_date())) filter.setTo_date(DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getTo_date())));
+    	if(!Objects.isNull(filter.getBox_from_date())) filter.setBox_from_date(DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getBox_from_date())));
+    	if(!Objects.isNull(filter.getBox_to_date())) filter.setBox_to_date(DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getBox_to_date())));
+    	if(!Objects.isNull(filter.getIssued_date_from())) filter.setIssued_date_from(DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getIssued_date_from())));
+    	if(!Objects.isNull(filter.getIssued_date_to())) filter.setIssued_date_to(DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getIssued_date_to())));
         
         //For stock
         if(Util.isNotEmpty(filter.getLot_no())) filter.setLot_no(SqlUtil.valueLike(filter.getLot_no()));
+        
+        //For all
         if(Util.isNotEmpty(filter.getModifiedBy())) filter.setModifiedBy(SqlUtil.valueLike(filter.getModifiedBy()));
         return filter;
     }
@@ -79,9 +91,9 @@ public class PurchaseDaoImpl{
             if(filter.getRcv_time() != null) sql.append("AND TIME(rcv.rcv_time) = TIME(:rcv_time) ");
             if(filter.getModifiedDate() != null) sql.append("AND DATE_FORMAT(rcv.modified_datetime,'%Y-%m-%d') = DATE_FORMAT(:modifiedDate,'%Y-%m-%d') ");
             
-            if(Util.isNotEmpty(filter.getFrom_date())) sql.append("AND DATE_FORMAT(SUBSTR(rcv.rcv_date,1,10),'%Y-%m-%d') >= :from_date ");
+            if(Util.isNotEmpty(filter.getFrom_date())) sql.append("AND DATE_FORMAT(SUBSTR(rcv.rcv_date,1,10),'%Y-%m-%d') >= DATE_FORMAT(:from_date,'%Y-%m-%d') ");
+            if(Util.isNotEmpty(filter.getTo_date())) sql.append("AND DATE_FORMAT(SUBSTR(rcv.rcv_date,1,10),'%Y-%m-%d') <= DATE_FORMAT(:to_date,'%Y-%m-%d') ");
             if(Util.isNotEmpty(filter.getFrom_time())) sql.append("AND TIME(rcv_time) >= TIME(:from_time) ");
-            if(Util.isNotEmpty(filter.getTo_date())) sql.append("AND DATE_FORMAT(SUBSTR(rcv.rcv_date,1,10),'%Y-%m-%d') <= :to_date ");
             if(Util.isNotEmpty(filter.getTo_time())) sql.append("AND TIME(rcv_time) <= TIME(:to_time)");
             if(!count) {
             	if(filter.getSortBy().equals("")) {
@@ -130,19 +142,23 @@ public class PurchaseDaoImpl{
     private StringBuilder selectListKittingSql(boolean count, PurchaseFilterModel filter){
         StringBuilder sql = new StringBuilder("\n");
         sql.append("SELECT ktg.kitting_no, IFNULL(ktg.rfid_no,(SELECT GROUP_CONCAT(rfid_no) FROM kitting_data WHERE kitting_no = ktg.kitting_no \n"); 
-        sql.append("AND part_code = ktg.part_code AND rev_no > 0)) AS rfid_no, ktg.rfid_box, ktg.part_code, ktg.material_slip, \n");
+        sql.append("AND part_code = ktg.part_code AND rev_no > 0)) AS rfid_no, ktg.rfid_box, ktg.part_code, ktg.material_slip, ktg.model, \n");
         sql.append("ktg.storage_location_sap, ktg.qty_requested, ktg.part_group, ktg.created_at, IFNULL(usr.user_fname, ktg.user_id) AS modifiedBy, \n");
         sql.append("DATE_FORMAT(ktg.created_at,'%Y-%m-%d') AS createdDate, DATE_FORMAT(ktg.created_at,'%Y-%m-%d HH:mm:ss') AS createdTime \n");
         sql.append("FROM kitting_data as ktg \n"); 
         sql.append("LEFT OUTER JOIN m_user AS usr ON usr.user_name = ktg.user_id AND usr.deleted_flg = 0 \n");
         sql.append("WHERE ktg.deleted_flg = 0 AND ktg.rev_no = 0\n");
         if(!Objects.isNull(filter)){
-            if(Util.isNotEmpty(filter.getKitting_no())) sql.append("AND ktg.kitting_no LIKE :kitting_no ");
-            if(Util.isNotEmpty(filter.getPart_code())) sql.append("AND ktg.part_code = :part_code ");
-            if(Util.isNotEmpty(filter.getFrom_date())) sql.append("AND DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y-%m-%d') >= :from_date ");
-            if(Util.isNotEmpty(filter.getFrom_time())) sql.append("AND TIME(SUBSTR(ktg.created_at,12,8)) >= TIME(:from_time) ");
-            if(Util.isNotEmpty(filter.getTo_date())) sql.append("AND DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y-%m-%d') <= :to_date ");
-            if(Util.isNotEmpty(filter.getTo_time())) sql.append("AND TIME(SUBSTR(ktg.created_at,12,8)) <= TIME(:to_time)");
+            if(Util.isNotEmpty(filter.getKitting_no())) sql.append("AND ktg.kitting_no LIKE :kitting_no \n");
+            if(Util.isNotEmpty(filter.getRfid_no())) sql.append("AND ktg.rfid_no LIKE :rfid_no \n");
+            if(Util.isNotEmpty(filter.getRfid_box())) sql.append("AND ktg.rfid_box LIKE :rfid_box \n");
+            if(Util.isNotEmpty(filter.getPart_code())) sql.append("AND ktg.part_code LIKE :part_code \n");
+            if(Util.isNotEmpty(filter.getPart_group())) sql.append("AND ktg.part_group LIKE :part_group \n");
+            if(Util.isNotEmpty(filter.getPart_group())) sql.append("AND ktg.model LIKE :model \n");
+            if(Util.isNotEmpty(filter.getFrom_date())) sql.append("AND DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y-%m-%d') >= DATE_FORMAT(:from_date,'%Y-%m-%d') \n");
+            if(Util.isNotEmpty(filter.getTo_date())) sql.append("AND DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y-%m-%d') <= DATE_FORMAT(:to_date,'%Y-%m-%d') \n");
+            if(Util.isNotEmpty(filter.getFrom_time())) sql.append("AND TIME(SUBSTR(ktg.created_at,12,8)) >= TIME(:from_time) \n");
+            if(Util.isNotEmpty(filter.getTo_time())) sql.append("AND TIME(SUBSTR(ktg.created_at,12,8)) <= TIME(:to_time) \n");
             if(!count) {
             	if(filter.getSortBy().equals("")) {
             		filter.setSortBy("modified_datetime");	
@@ -221,11 +237,11 @@ public class PurchaseDaoImpl{
         sql.append("INNER JOIN st_move AS move ON move.item_cd = ktg.part_code AND move.src_lot_no = res.p_result_lot_no \n");
         sql.append("AND move.lot_no = ktg.id AND move.place_cd = rcv.locate_name \n"); 
         if(!Util.isNullValue(filter.getIssued_date_from())) {
-        	sql.append("AND move.issued_date >= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getIssued_date_from())) + " \n");
+        	sql.append("AND move.issued_date >= " + filter.getIssued_date_from() + " \n");
 	 		hasfilter = true;
         }
         if(!Util.isNullValue(filter.getIssued_date_to())) {
-        	sql.append("AND move.issued_date <= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getIssued_date_to())) + " \n");
+        	sql.append("AND move.issued_date <= " + filter.getIssued_date_to() + " \n");
 	 		hasfilter = true;
         }
         sql.append("LEFT OUTER JOIN rfid_box_detail AS box_d ON box_d.rfid_no = ktg.rfid_box AND box_d.kitting_no = ktg.kitting_no \n");
@@ -247,11 +263,11 @@ public class PurchaseDaoImpl{
         sql.append("LEFT OUTER JOIN pur_result AS res_1 ON res_1.p_order_no = rcv_1.p_order_no AND res_1.item_cd = rcv_1.part_code \n");
         sql.append("WHERE ktg.issued_flg = 1 \n");
 	 	if(!Util.isNullValue(filter.getBox_from_date())) {
-	 		sql.append("AND box_h.box_date >= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getBox_from_date())) + " \n");
+	 		sql.append("AND box_h.box_date >= " + filter.getBox_from_date() + " \n");
 	 		hasfilter = true;
 	 	}
 	 	if(!Util.isNullValue(filter.getBox_to_date())) {
-	 		sql.append("AND box_h.box_date <= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getBox_to_date())) + " \n");
+	 		sql.append("AND box_h.box_date <= " + filter.getBox_to_date() + " \n");
 	 		hasfilter = true;
 	 	}
         if(Util.isNotEmpty(filter.getKitting_no())) {
@@ -260,13 +276,13 @@ public class PurchaseDaoImpl{
 	 		hasfilter = true;
         } 
         if(!Util.isNullValue(filter.getFrom_date()) || !Util.isNullValue(filter.getTo_date())) { 
-        	if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND REPLACE(SUBSTR(ktg.created_at,1,10),'-','') >= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getFrom_date())) + " \n" );
-        	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND REPLACE(SUBSTR(ktg.created_at,1,10),'-','') <= " + DateTimeUtil.convertDateToyyyyMMdd(DateTimeUtil.convertStringToDateYYYYMMDD(filter.getTo_date())) + " \n");
+        	if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND ktg.created_at >= '" + DateTimeUtil.convertDateToyyyymmdd(DateTimeUtil.convertStringToDate(filter.getFrom_date())) + " 00:00:00' \n" );
+        	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND ktg.created_at <= '" + DateTimeUtil.convertDateToyyyymmdd(DateTimeUtil.convertStringToDate(filter.getTo_date())) + " 23:59:59' \n");
     		hasfilter = true;
         }
         if(!hasfilter) {
-            sql.append("AND SUBSTR(ktg.created_at,1,10) >= DATE_FORMAT(NOW(),'%Y%m%d') \n" );
-            sql.append("AND SUBSTR(ktg.created_at,1,10) <= DATE_FORMAT(NOW(),'%Y%m%d') \n");
+            sql.append("AND ktg.created_at >= '" + DateTimeUtil.convertDateToyyyymmdd(new Date()) + " 00:00:00' \n" );
+            sql.append("AND ktg.created_at <= '" + DateTimeUtil.convertDateToyyyymmdd(new Date()) + " 23:59:59' \n");
         }
         sql.append("GROUP BY ktg.kitting_no, ktg.part_code, ktg.item_no, ktg.id \n");
         if(filter.isWhSent()) sql.append("AND IFNULL(box_h.box_flg,0) = 1 ");
@@ -320,7 +336,8 @@ public class PurchaseDaoImpl{
     	System.out.println("==============================REPORT SQL==============================");
     	sql.append("SELECT report.part_code, report.part_name, report.batch, report.kitting_no, \n");
     	sql.append("report.rcv_link_no, report.material_slip, report.rcv_inv, report.rcv_pono, \n");
-    	sql.append("report.rcv_vd_code, report.qty_requested, report.inout_date_act, report.inout_time_act, \n");
+    	sql.append("report.rcv_vd_code, report.qty_requested, report.inout_date_act, \n");
+    	sql.append("report.model, report.remark, report.inout_time_act, \n");
     	sql.append("IF(report.movement_type = report.storage_location_sap,'MT30', \n");
     	sql.append("IF(report.movement_type = 'M011','MT40', \n");
     	sql.append("IF(report.movement_type = 'D002','MT50','MT20'))) AS movement_type, \n");
@@ -328,7 +345,7 @@ public class PurchaseDaoImpl{
     	sql.append("FROM ( \n");
     	sql.append("SELECT ktg.part_code, ktg.part_name, ('X') AS  batch, ktg.kitting_no, \n");
     	sql.append("rcv.rcv_link_no, ktg.id, in_out.inout_date_act, in_out.inout_time_act, \n");
-    	sql.append("DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y/%m/%d') AS created_date, \n");
+    	sql.append("ktg.model, box.remark, DATE_FORMAT(SUBSTR(ktg.created_at,1,10),'%Y/%m/%d') AS created_date, \n");
     	sql.append("SUBSTR(ktg.created_at,12,10) AS created_time, rcv.rcv_inv, \n");
     	sql.append("IFNULL(rcv.rcv_pono,'') AS rcv_pono, IFNULL(rcv.rcv_vd_code,'') AS rcv_vd_code, \n");
     	sql.append("ktg.qty_requested, IFNULL(ktg.material_slip,'') AS material_slip, ktg.storage_location_sap, \n");
@@ -347,23 +364,24 @@ public class PurchaseDaoImpl{
     	sql.append("LEFT OUTER JOIN st_lot_inout AS in_out ON in_out.item_cd = ktg.part_code AND in_out.ITEM_CUST_CD = '' \n");
     	sql.append("AND in_out.ITEM_REV_NO = 0 AND LOT_NO = ktg.id AND INOUT_DIV = 51 AND in_out.PLACE_CD = ktg.storage_location_sap \n");
     	sql.append("WHERE ktg.issued_flg = 1 \n");
-		if(!Util.isNullValue(filter.getFrom_time()) && !Util.isNullValue(filter.getTo_time())) { // For auto export sap
-			if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND DATE_FORMAT(in_out.inout_date_act,'%Y-%m-%d') >= DATE_FORMAT('" + filter.getFrom_date() + "' ,'%Y-%m-%d') \n"); 
-	    	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND DATE_FORMAT(in_out.inout_date_act,'%Y-%m-%d') <= DATE_FORMAT('" + filter.getTo_date() + "','%Y-%m-%d') \n"); 
-			if(filter.getFrom_time().equals(filter.getTo_time())) {
-				sql.append("AND in_out.inout_time_act >= "+filter.getFrom_time()+" AND in_out.inout_time_act <= "+filter.getTo_time()+" \n");
-			}else {
-				sql.append("AND IF(DATE_FORMAT(SUBSTR(in_out.inout_date_act,1,10),'%Y-%m-%d') = DATE_FORMAT('"+ filter.getFrom_date() +"','%Y-%m-%d'),\n");
-				sql.append("in_out.inout_time_act >= "+filter.getFrom_time()+",");
-				sql.append("in_out.inout_time_act <= "+filter.getTo_time()+") \n");
+		if(!Util.isNullValue(filter.getFrom_time()) && !Util.isNullValue(filter.getTo_time())) { // For auto export auto sap
+			if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND in_out.inout_date_act >= " + filter.getFrom_date() + " \n"); 
+	    	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND in_out.inout_date_act <= " + filter.getTo_date() + " \n"); 
+			if(filter.getFrom_date().equals(filter.getTo_date())) { // Same date can use time without condition check
+				sql.append("AND in_out.inout_time_act >= " + filter.getFrom_time() + " \n");
+				sql.append("AND in_out.inout_time_act <= " + filter.getTo_time() + " \n");
+			}else { // Check date and use condition start time with start date and end time with end date
+				sql.append("AND IF(in_out.inout_date_act = " + filter.getFrom_date() + ",\n");
+				sql.append("in_out.inout_time_act >= " + filter.getFrom_time() + ",");
+				sql.append("in_out.inout_time_act <= " + filter.getTo_time() + ") \n");
 			}
 		}else { // For manual export
-			if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND DATE_FORMAT(ktg.created_at,'%Y-%m-%d') >= DATE_FORMAT('" + filter.getFrom_date() + "' ,'%Y-%m-%d') \n"); 
-	    	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND DATE_FORMAT(ktg.created_at,'%Y-%m-%d') <= DATE_FORMAT('" + filter.getTo_date() + "','%Y-%m-%d') \n"); 
-			if(!Util.isNullValue(filter.getIssued_date_from())) sql.append("AND DATE_FORMAT(in_out.inout_date_act,'%Y-%m-%d') >= DATE_FORMAT('" + filter.getIssued_date_from() + "' ,'%Y-%m-%d') \n");
-	    	if(!Util.isNullValue(filter.getIssued_date_to())) sql.append("AND DATE_FORMAT(in_out.inout_date_act,'%Y-%m-%d') <= DATE_FORMAT('" + filter.getIssued_date_to() + "','%Y-%m-%d') \n");
-	    	if(!Util.isNullValue(filter.getBox_from_date())) sql.append("AND DATE_FORMAT(box.box_date,'%Y-%m-%d') >= DATE_FORMAT('" + filter.getBox_from_date() + "' ,'%Y-%m-%d') \n");
-    	 	if(!Util.isNullValue(filter.getBox_to_date())) sql.append("AND DATE_FORMAT(box.box_date,'%Y-%m-%d') <= DATE_FORMAT('" + filter.getBox_to_date() + "' ,'%Y-%m-%d') \n");
+        	if(!Util.isNullValue(filter.getFrom_date())) sql.append("AND ktg.created_at >= '" + DateTimeUtil.convertDateToyyyymmdd(DateTimeUtil.convertStringToDate(filter.getFrom_date())) + " 00:00:00' \n" );
+        	if(!Util.isNullValue(filter.getTo_date())) sql.append("AND ktg.created_at <= '" + DateTimeUtil.convertDateToyyyymmdd(DateTimeUtil.convertStringToDate(filter.getTo_date())) + " 23:59:59' \n");
+			if(!Util.isNullValue(filter.getIssued_date_from())) sql.append("AND in_out.inout_date_act >= " + filter.getIssued_date_from() + " \n");
+	    	if(!Util.isNullValue(filter.getIssued_date_to())) sql.append("AND in_out.inout_date_act <= " + filter.getIssued_date_to() + " \n");
+	    	if(!Util.isNullValue(filter.getBox_from_date())) sql.append("AND box.box_date >= " + filter.getBox_from_date() + " \n");
+    	 	if(!Util.isNullValue(filter.getBox_to_date())) sql.append("AND box.box_date <= " + filter.getBox_to_date() + " \n");
 		}
 		sql.append("GROUP BY ktg.kitting_no,ktg.part_code,ktg.item_no,ktg.rev_no \n");
 		sql.append("ORDER BY ktg.created_at ASC \n");
@@ -374,6 +392,7 @@ public class PurchaseDaoImpl{
     }
     
     public boolean checkExportPicking(PurchaseFilterModel filter){
+    	filter = getFilter(filter);
     	String sql = sqlPicking(filter);
     	try {
     		return jdbcTemplate.queryForObject(MySqlUtil.rowCountSql(sql), Integer.class) > 0;

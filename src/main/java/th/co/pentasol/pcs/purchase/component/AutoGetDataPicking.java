@@ -45,16 +45,16 @@ public class AutoGetDataPicking extends WebClientService{
 	}
 
 	//1 2 3 4 5 6 [1=Sec (0-59), 2=Min (0-59), 3=Hour (0-23), 4=Day of Month (0-31), 5=Month (1-12), 6=Day of Week (1-7)]
-    @Scheduled(cron = "0 5 8 * * *")
+    @Scheduled(cron = "0 5 8 * * *") // 08:05
     public void AutoGetDataPickingFirstPart() throws ServiceException {
     	UserInfo user = new UserInfo();
     	user.setLocale(new Locale("en"));
     	user.setUserName("AutoGetDataPickingFirstPart");
 
-    	filter.setFrom_date(DateTimeUtil.convertDateToyyyymmdd(DateTimeUtil.getPreviousDate(new Date())));
+    	filter.setFrom_date(DateTimeUtil.convertDateToyyyymmdd(DateTimeUtil.getPreviousDate(new Date()))); //yesterday 16:00:00 - today 07:59:59
   	  	filter.setFrom_time("160000");
     	filter.setTo_date(DateTimeUtil.convertDateToyyyymmdd(new Date()));
-  	  	filter.setTo_time("75900");
+  	  	filter.setTo_time("75959");
   	    System.out.println("--------------------------AutoGetDataPickingFirstPart [08:05]--------------------------");	
   		try {
   			System.out.println("-------------Picking Start ["+filter.getFrom_date()+",  "+filter.getFrom_time()+" to "+filter.getFrom_date()+",  "+filter.getTo_time()+"]------------------");
@@ -68,16 +68,16 @@ public class AutoGetDataPicking extends WebClientService{
     	     
     }
         
-    @Scheduled(cron = "0 5 12 * * *")
+    @Scheduled(cron = "0 5 12 * * *") // 12:05
     public void AutoGetDataPickingSecondPart() {
     	UserInfo user = new UserInfo();
     	user.setLocale(new Locale("en"));
     	user.setUserName("AutoGetDataPickingSecondPart");
 
-    	filter.setFrom_date(DateTimeUtil.convertDateToyyyymmdd(new Date()));
+    	filter.setFrom_date(DateTimeUtil.convertDateToyyyymmdd(new Date())); //today 08:00:00 - today 11:59:59
   	  	filter.setFrom_time("80000");
   	  	filter.setTo_date(DateTimeUtil.convertDateToyyyymmdd(new Date()));
-  	  	filter.setTo_time("115900");
+  	  	filter.setTo_time("115959");
   	    System.out.println("--------------------------AutoGetDataPickingFirstPart [12:05]--------------------------");	
   		try {
   			System.out.println("-------------Picking Start ["+filter.getFrom_date()+",  "+filter.getFrom_time()+" to "+filter.getTo_time()+"]------------------");
@@ -89,16 +89,16 @@ public class AutoGetDataPicking extends WebClientService{
   		}
     }
     
-    @Scheduled(cron = "0 5 16 * * *")
+    @Scheduled(cron = "0 5 16 * * *") // 16:05
     public void AutoGetDataPickingThirdPart() {
     	UserInfo user = new UserInfo();
     	user.setLocale(new Locale("en"));
     	user.setUserName("AutoGetDataPickingThirdPart");
 
-    	filter.setFrom_date(DateTimeUtil.convertDateToyyyymmdd(new Date()));
+    	filter.setFrom_date(DateTimeUtil.convertDateToyyyymmdd(new Date()));  //today 12:00:00 - today 15:59:59
   	  	filter.setFrom_time("120000");
   	  	filter.setTo_date(DateTimeUtil.convertDateToyyyymmdd(new Date()));
-  	  	filter.setTo_time("155900");
+  	  	filter.setTo_time("155959");
   	    System.out.println("--------------------------AutoGetDataPickingFirstPart [16:05]--------------------------");	
   		try {
   			System.out.println("-------------Picking Start ["+filter.getFrom_date()+",  "+filter.getFrom_time()+" to "+filter.getTo_time()+"]------------------");

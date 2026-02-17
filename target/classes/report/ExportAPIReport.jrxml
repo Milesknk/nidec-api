@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Export API Report" pageWidth="2300" pageHeight="20000" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="2300" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" whenResourceMissingType="Empty" uuid="81172904-d05c-499e-ae48-bc603a7dc9e1">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Export API Report" pageWidth="2500" pageHeight="20000" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="2500" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" whenResourceMissingType="Empty" uuid="81172904-d05c-499e-ae48-bc603a7dc9e1">
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="14"/>
+	<property name="ireport.x" value="1701"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="param_query" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -37,6 +37,8 @@
 	</field>
 	<field name="kitting_no" class="java.lang.String"/>
 	<field name="rcv_link_no" class="java.lang.String"/>
+	<field name="model" class="java.lang.String"/>
+	<field name="remark" class="java.lang.String"/>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -266,6 +268,20 @@
 				</textElement>
 				<text><![CDATA[Part Name]]></text>
 			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="2300" y="0" width="200" height="26" forecolor="#333333" backcolor="#0099CC" uuid="47689de7-bcbb-4ade-b24f-04f9e97fbb60"/>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Courier New" size="10" isBold="true" isItalic="false"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[Model]]></text>
+			</staticText>
 		</band>
 	</columnHeader>
 	<detail>
@@ -336,7 +352,7 @@
 					<font fontName="Courier New"/>
 					<paragraph leftIndent="6"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{material_slip}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{remark}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement x="1880" y="0" width="150" height="20" uuid="af231650-3c57-41aa-a0b5-ad79fa0281e2">
@@ -537,6 +553,23 @@
 					<paragraph leftIndent="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{part_name}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="2300" y="0" width="200" height="20" uuid="9fb42739-738d-4f87-8fd5-e7a6d5ee929a">
+					<property name="net.sf.jasperreports.print.keep.full.text" value="true"/>
+					<property name="net.sf.jasperreports.export.xls.wrap.text" value="true"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Courier New"/>
+					<paragraph leftIndent="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{model}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
